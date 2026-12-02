@@ -39,6 +39,12 @@
 - [x] Criar a ação de revogação do convite.
 - [x] Criar os serviços e tipos do domínio.
 - [x] Implementar estados de loading, sucesso, recusa e erro.
+- [x] Tornar a página de cadastro responsiva desde o viewport estreito e
+  ocupar toda a largura disponível com `w-full`.
+- [x] Exibir o rodapé de navegação compartilhado nas telas autenticadas de
+  convite e leitura.
+- [x] Renderizar os painéis de visitante e o menu de tipo com `flex-row` e
+  `flex-wrap`.
 - [ ] Implementar autorização pendente na Home.
 - [ ] Implementar opção de liberação no cadastro do convite.
 - [ ] Implementar autorização ou recusa do morador.
@@ -51,3 +57,11 @@
 - [ ] Executar o quickstart em HTTPS com câmera.
 - [ ] Validar o fluxo entre dois dispositivos.
 - [ ] Registrar divergências na especificação.
+
+## Validação desta entrega
+
+- [x] `cd app && npm run build`
+- [ ] `cd app && npm run lint` — bloqueado por erros preexistentes em
+  `app/src/app/packages/page.tsx` e
+  `app/src/shared/components/auth-guard/auth-guard.tsx`; a página alterada
+  apresenta apenas o warning já existente de `react-hook-form`.

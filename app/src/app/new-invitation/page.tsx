@@ -21,9 +21,10 @@ import {
 } from "src/domain/visitor-qr/services/invitations";
 import { QrCode } from "src/domain/visitor-qr/components/qr-code";
 import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
+import FooterComponent from "src/shared/components/footer/footer";
 
 type NewInvitationForm = {
-    visitorName: string;
+    name: string;
     visitorType: "Convidado" | "Prestador" | "Delivery";
     additionalInfo: string;
     authorizationMode: "arrival" | "preauthorized";
@@ -54,7 +55,7 @@ export default function NewInvitationPage() {
         formState: { errors },
     } = useForm<NewInvitationForm>({
         defaultValues: {
-            visitorName: "",
+            name: "",
             visitorType: "Convidado",
             additionalInfo: "",
             authorizationMode: "arrival",
@@ -96,7 +97,7 @@ export default function NewInvitationPage() {
         const shareText = [
             "🏠 *Convite Condomus*",
             "",
-            `Olá, ${invitation.visitorName}!`,
+            `Olá, ${invitation.name}!`,
             "Você recebeu um convite para acessar o condomínio.",
             "",
             "📲 *Abra o link e apresente o QR Code na portaria:*",
@@ -113,7 +114,7 @@ export default function NewInvitationPage() {
     };
 
     const getButtonClass = (type: string) =>
-        `relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl border p-3 text-sm font-bold transition-all ${selectedType === type
+        `relative flex min-w-[7rem] flex-1 flex-col items-center gap-2 rounded-2xl border p-3 text-sm font-bold transition-all ${selectedType === type
             ? "border-blue-700 bg-blue-50 text-blue-900 ring-2 ring-blue-100"
             : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50"
         }`;
@@ -122,7 +123,7 @@ export default function NewInvitationPage() {
         <AuthGuard>
             <HeaderComponent />
 
-            <main className="mx-auto mt-28 max-w-xl overflow-x-hidden px-4 pb-28">
+            <main className="mt-24 overflow-x-hidden px-3 pb-32 sm:px-4 lg:px-8">
                 <div className="mb-6">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
                         Controle de acessos
@@ -136,7 +137,7 @@ export default function NewInvitationPage() {
                 </div>
 
                 {createInvitationResult.data ? (
-                    <div className="flex w-full min-w-0 flex-col items-center gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div className="flex w-full min-w-0 flex-col items-center gap-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                         <div className="text-center">
                             <span className="mx-auto mb-3 inline-flex rounded-full bg-green-100 p-3 text-green-700">
                                 <CheckCircle2 size={24} />
@@ -208,7 +209,7 @@ export default function NewInvitationPage() {
                 ) : (
                     <form
                         onSubmit={handleSubmit(onSubmit)}
-                        className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+                        className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
                     >
                         <div className="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
                             <span className="rounded-2xl bg-blue-50 p-3 text-blue-700">
@@ -241,14 +242,14 @@ export default function NewInvitationPage() {
                             type="text"
                             placeholder="Ex: João da Silva"
                             className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                            {...register("visitorName", {
+                            {...register("name", {
                                 required: "Nome do visitante é obrigatório",
                             })}
                         />
 
-                        {errors.visitorName && (
+                        {errors.name && (
                             <p className="mt-1 text-sm text-red-500">
-                                {errors.visitorName.message}
+                                {errors.name.message}
                             </p>
                         )}
 
@@ -256,7 +257,7 @@ export default function NewInvitationPage() {
                             Tipo de visitante
                         </label>
 
-                        <div className="flex min-w-0 gap-2">
+                        <div className="flex min-w-0 flex-row flex-wrap gap-2">
                             <button
                                 type="button"
                                 aria-pressed={selectedType === "Convidado"}
@@ -400,6 +401,7 @@ export default function NewInvitationPage() {
                     </form>
                 )}
             </main>
+            <FooterComponent />
         </AuthGuard>
     );
 }

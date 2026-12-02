@@ -40,6 +40,12 @@ npm run build
 ## Convenções
 
 - Preserve o layout, as cores e os padrões de componentes já existentes.
+- Toda página deve ser construída mobile-first e funcionar em telas estreitas,
+  médias e largas, sem rolagem horizontal acidental ou conteúdo inacessível.
+- Use `w-full` apenas nos cards principais que precisam ocupar a largura
+  disponível. Não aplique a classe automaticamente na página, em painéis
+  internos ou em menus de opções; preserve a contenção natural desses
+  elementos.
 - Ao criar telas, atue com visão de UX sênior: priorize o contexto operacional,
   indicadores, pendências e estados relevantes antes de ações secundárias.
   Ações de criação devem ser CTAs proporcionais e não dominar a tela quando o

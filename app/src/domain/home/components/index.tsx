@@ -100,7 +100,7 @@ export default function HomeComponent({
                     >
                         <strong className="block">Confirme a entrada</strong>
                         <p className="mt-1">
-                            {invitation.visitorName} está aguardando liberação na
+                            {invitation.name} está aguardando liberação na
                             portaria.
                         </p>
                         <div className="mt-4 flex gap-2">
@@ -126,14 +126,14 @@ export default function HomeComponent({
                     </div>
                 ))}
             </div>
-            <div>
+            <div className="space-y-5">
                 <CardVisitorsScheduled
                     visitorsSchedules={visitorsSchedules}
                     isLoading={isLoading}
                     error={error}
                 />
+                <CardNewInvite />
             </div>
-            <CardNewInvite />
         </div>
     );
 }

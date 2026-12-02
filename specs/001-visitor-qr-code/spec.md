@@ -121,6 +121,15 @@ O estado `revoked` deve impedir qualquer validação posterior do convite.
 ## Critérios de aceite
 
 - [ ] O morador consegue cadastrar um visitante e gerar um convite.
+- [ ] A página de cadastro do convite funciona em telas estreitas, médias e
+  largas sem rolagem horizontal acidental ou conteúdo encoberto pela
+  navegação fixa, mantendo o card principal responsivo e usando `w-full`
+  somente nele quando necessário.
+- [ ] As telas autenticadas de convite e leitura exibem o rodapé de navegação
+  compartilhado, com espaço de conteúdo suficiente para não encobrir ações.
+- [ ] Os painéis de informações do visitante e o menu de tipo de visitante são
+  renderizados com `flex-row` e `flex-wrap`, quebrando em telas estreitas sem
+  comprimir o conteúdo.
 - [ ] O convite gera um QR Code compartilhável.
 - [ ] O porteiro consegue abrir a interface de leitura.
 - [ ] A interface solicita e trata a permissão da câmera.

@@ -120,7 +120,19 @@ Ao criar ou alterar componentes, páginas, layouts ou estados visuais:
 3. Não use `style={{ ... }}` nem CSS inline.
 4. Prefira classes arbitrárias do Tailwind para valores dinâmicos.
 5. Reutilize estilos e componentes existentes antes de criar novos.
-6. Execute `npm run lint` e `npm run build` dentro de `app/`.
+6. Construa a interface mobile-first: a largura estreita deve ser utilizável
+   sem rolagem horizontal e os layouts devem se expandir progressivamente com
+   breakpoints do Tailwind.
+7. Use `w-full` somente nos cards principais que precisam ocupar a largura
+   disponível. Não aplique essa classe automaticamente na página, em painéis
+   internos ou em menus de opções; use `max-w-*` e o layout natural quando
+   esses elementos precisarem de contenção.
+8. Organize painéis relacionados com `flex flex-row flex-wrap`, permitindo
+   alinhamento em linha e quebra controlada em telas estreitas para preservar
+   legibilidade.
+9. Verifique textos longos, campos, botões, cards, navegação fixa e áreas de
+   toque em larguras de celular, tablet e desktop.
+10. Execute `npm run lint` e `npm run build` dentro de `app/`.
 
 ### PB-4: Commit e push
 
@@ -168,6 +180,20 @@ Padrão de construção modernizada:
 - Finalize com ações complementares, sem competir visualmente com o conteúdo
   operacional principal.
 
+Padrão para telas de erro:
+
+- Use fundo totalmente branco, sem gradiente ou card decorativo.
+- Alinhe o bloco informativo à esquerda, com margem lateral padrão e espaço
+  superior confortável.
+- Use um ícone de alerta sem background próprio, mantendo contraste suficiente
+  com o fundo.
+- Organize a tela como uma coluna flexível, usando `flex-1` no conteúdo para
+  manter as ações na base da página.
+- Disponha as ações principais na base: tentar novamente e voltar ao login,
+  com foco visível, área de toque adequada e layout responsivo.
+- Use mensagens curtas, claras e em português; não exponha detalhes técnicos
+  do erro ao usuário.
+
 ## Regras de trabalho
 
 - Leia o contexto existente antes de modificar arquivos.
@@ -178,6 +204,9 @@ Padrão de construção modernizada:
   hierarquia visual, clareza, acessibilidade, responsividade e consistência
   visual. Não transforme automaticamente ações de criação no maior elemento
   da interface.
+- Toda página deve nascer responsiva: o primeiro layout deve atender telas
+  estreitas e só depois ampliar para telas maiores; responsividade não deve ser
+  tratada como ajuste posterior.
 - Remova imports, variáveis e componentes não utilizados; o lint deve tratar
   imports não utilizados como erro.
 - Trate a documentação como parte do código: mudanças de comportamento exigem atualização dos arquivos `.md` relacionados.

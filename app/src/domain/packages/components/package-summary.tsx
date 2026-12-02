@@ -12,8 +12,8 @@ export function PackageSummary({
     collectedCount,
 }: PackageSummaryProps) {
     return (
-        <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="flex flex-row flex-wrap gap-2">
+            <div className="min-w-[8rem] flex-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                 <Package className="text-blue-700" size={20} />
                 <p className="mt-3 text-2xl font-bold text-slate-950">
                     {pendingCount}
@@ -22,7 +22,7 @@ export function PackageSummary({
                     Aguardando
                 </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="min-w-[8rem] flex-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                 <Bell className="text-amber-600" size={20} />
                 <p className="mt-3 text-2xl font-bold text-slate-950">
                     {notifiedCount}
@@ -31,7 +31,7 @@ export function PackageSummary({
                     Notificados
                 </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="min-w-[8rem] flex-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                 <PackageCheck className="text-emerald-600" size={20} />
                 <p className="mt-3 text-2xl font-bold text-slate-950">
                     {collectedCount}

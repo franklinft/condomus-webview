@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { ShieldCheck } from "lucide-react";
 import { HeaderComponent } from "src/shared/components/header/header";
 import FooterComponent from "src/shared/components/footer/footer";
@@ -58,7 +58,7 @@ export default function PackagesPage() {
     return (
         <AuthGuard>
             <HeaderComponent />
-            <main className="mx-auto mt-28 max-w-xl overflow-x-hidden px-4 pb-28">
+            <main className="mt-24 overflow-x-hidden px-3 pb-32 sm:px-4 lg:px-8">
                 <div className="mb-6">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
                         Portaria
@@ -85,17 +85,23 @@ export default function PackagesPage() {
                     </div>
                 </div>
 
-                <div className="space-y-5">
-                    <PackageSummary
-                        pendingCount={pendingCount}
-                        notifiedCount={notifiedCount}
-                        collectedCount={collectedCount}
-                    />
-                    <PackageReceiptForm
-                        onSubmit={handleReceivePackage}
-                        residents={residentsResult.data ?? []}
-                    />
-                    <PackageList packages={packages} />
+                <div className="flex flex-row flex-wrap gap-5">
+                    <div className="basis-full">
+                        <PackageSummary
+                            pendingCount={pendingCount}
+                            notifiedCount={notifiedCount}
+                            collectedCount={collectedCount}
+                        />
+                    </div>
+                    <div className="min-w-0 flex-1 basis-full lg:basis-[calc(50%-0.625rem)]">
+                        <PackageReceiptForm
+                            onSubmit={handleReceivePackage}
+                            residents={residentsResult.data ?? []}
+                        />
+                    </div>
+                    <div className="min-w-0 flex-1 basis-full lg:basis-[calc(50%-0.625rem)]">
+                        <PackageList packages={packages} />
+                    </div>
                 </div>
             </main>
             <FooterComponent />

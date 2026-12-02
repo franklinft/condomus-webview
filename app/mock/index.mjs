@@ -134,7 +134,7 @@ const getVisitorType = (visitorType) => ({
 
 const getInvitationSchedule = (invitation) => ({
   id: invitation.id,
-  name: invitation.visitorName,
+  name: invitation.name,
   apartment: invitation.apartment,
   block: invitation.block,
   time: new Date(invitation.expiresAt).toLocaleTimeString('pt-BR', {
@@ -280,12 +280,50 @@ export const mocks = {
 
   '/v1/visitor-invitations': async (request) => {
     syncVisitorInvitations();
+
+    if (request.method === 'GET') {
+      return {
+        success: true,
+        data: visitorInvitations
+          .map(getInvitationSchedule)
+          .reverse()
+          .concat([{
+            id: '1',
+            name: 'Entrega Uber Eats',
+            apartment: '101',
+            block: 'A',
+            time: '14:00',
+            day: 'Hoje',
+            type: 'visitor',
+            accessStatus: 'pending'
+          }, {
+            id: '2',
+            name: 'Amazon Hub',
+            apartment: '101',
+            block: 'A',
+            time: '16:00',
+            day: 'Hoje',
+            type: 'delivery',
+            accessStatus: 'pending'
+          }, {
+            id: '3',
+            name: 'Manutenção',
+            apartment: '101',
+            block: 'A',
+            time: '10:00',
+            day: 'Hoje',
+            type: 'service',
+            accessStatus: 'pending'
+          }])
+      };
+    }
+
     const data = request.body;
     const createdAt = new Date();
     const qrCodeToken = `condomus-invitation-${Date.now()}`;
     const invitation = {
       id: `invitation-${Date.now()}`,
-      visitorName: data.visitorName,
+      name: data.name,
       visitorType: data.visitorType,
       additionalInfo: data.additionalInfo,
       authorizationMode: data.authorizationMode || 'arrival',
@@ -410,9 +448,9 @@ export const mocks = {
         '🏠 *Confirmação de entrada - Condomus*',
         '',
         'Olá, morador!',
-        `O visitante ${invitation.visitorName} chegou à portaria.`,
+        `O visitante ${invitation.name} chegou à portaria.`,
         '',
-        `Nome: ${invitation.visitorName}`,
+        `Nome: ${invitation.name}`,
         `Tipo: ${invitation.visitorType}`,
         invitation.additionalInfo
           ? `Observação: ${invitation.additionalInfo}`
@@ -443,10 +481,10 @@ export const mocks = {
       '🏠 *Atualização Condomus*',
       '',
       'Olá, morador!',
-      `O visitante ${invitation.visitorName} chegou à portaria.`,
+      `O visitante ${invitation.name} chegou à portaria.`,
       '',
       '👤 *Dados do visitante*',
-      `Nome: ${invitation.visitorName}`,
+      `Nome: ${invitation.name}`,
       `Tipo: ${invitation.visitorType}`,
       invitation.additionalInfo
         ? `Observação: ${invitation.additionalInfo}`
@@ -526,7 +564,7 @@ export const mocks = {
     return {
       success: Boolean(invitation),
       data: invitation ? {
-        visitorName: invitation.visitorName,
+        name: invitation.name,
         visitorType: invitation.visitorType,
         expiresAt: invitation.expiresAt,
         status: invitation.status

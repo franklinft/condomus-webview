@@ -10,6 +10,7 @@ export type AuthTokenResponse = {
     tokenType: "Bearer";
     expiresIn: number;
     expiresAt: string;
+    refreshToken: string;
     personId: string;
     accountId: string;
     tenantId: string;
@@ -38,4 +39,5 @@ export type AuthorizationResponse = {
 
 export type AuthSession = AuthorizationResponse & {
     expiresAt: string;
+    refreshToken: string;
 };

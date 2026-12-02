@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
     clearAuthSession,
     getAuthSession,
@@ -11,24 +11,31 @@ type AuthGuardProps = {
     children: React.ReactNode;
 };
 
+const subscribeToAuthSession = () => () => undefined;
+
+const hasValidAuthSession = () => {
+    const session = getAuthSession();
+    const expiresAt = session?.expiresAt
+        ? new Date(session.expiresAt).getTime()
+        : 0;
+
+    return Boolean(session?.accessToken && expiresAt > Date.now());
+};
+
 export function AuthGuard({ children }: AuthGuardProps) {
     const router = useRouter();
-    const [isAuthorized, setIsAuthorized] = useState(false);
+    const isAuthorized = useSyncExternalStore(
+        subscribeToAuthSession,
+        hasValidAuthSession,
+        () => false,
+    );
 
     useEffect(() => {
-        const session = getAuthSession();
-        const expiresAt = session?.expiresAt
-            ? new Date(session.expiresAt).getTime()
-            : 0;
-
-        if (!session || !session.accessToken || expiresAt <= Date.now()) {
+        if (!isAuthorized) {
             clearAuthSession();
             router.replace("/login");
-            return;
         }
-
-        setIsAuthorized(true);
-    }, [router]);
+    }, [isAuthorized, router]);
 
     if (!isAuthorized) {
         return (

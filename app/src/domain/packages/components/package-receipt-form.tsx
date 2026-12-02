@@ -187,7 +187,7 @@ export function PackageReceiptForm({
     return (
         <form
             onSubmit={handleSubmit}
-            className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="w-full rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
         >
             <div className="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
                 <span className="rounded-2xl bg-blue-50 p-3 text-blue-700">

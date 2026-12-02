@@ -10,7 +10,7 @@ export type InvitationAuthorizationMode = "arrival" | "preauthorized";
 
 export type VisitorInvitation = {
     id: string;
-    visitorName: string;
+    name: string;
     visitorType: string;
     additionalInfo: string;
     authorizationMode: InvitationAuthorizationMode;
@@ -24,7 +24,7 @@ export type VisitorInvitation = {
 };
 
 export type CreateVisitorInvitationData = {
-    visitorName: string;
+    name: string;
     visitorType: string;
     additionalInfo: string;
     authorizationMode: InvitationAuthorizationMode;
@@ -56,7 +56,7 @@ export type AuthorizeVisitorInvitationData = {
 
 export type PublicVisitorInvitation = Pick<
     VisitorInvitation,
-    "visitorName" | "visitorType" | "expiresAt" | "status"
+    "name" | "visitorType" | "expiresAt" | "status"
 >;
 
 export type OfflineValidationData =

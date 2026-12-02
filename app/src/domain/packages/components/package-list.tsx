@@ -14,7 +14,7 @@ const statusLabels = {
 
 export function PackageList({ packages }: PackageListProps) {
     return (
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="w-full rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-center justify-between">
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">

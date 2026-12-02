@@ -79,7 +79,7 @@ function VisitorAccessContent() {
                             />
                         )}
                         <p className="mt-4 text-lg font-bold">
-                            {result.data.visitorName}
+                            {result.data.name}
                         </p>
                         <p className="text-gray-600">
                             {result.data.visitorType}

@@ -9,6 +9,8 @@ import {
 import { ValidateVisitorInvitationData } from "src/domain/visitor-qr/data/invitation";
 import { HeaderComponent } from "src/shared/components/header/header";
 import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
+import FooterComponent from "src/shared/components/footer/footer";
+import { v4 as uuidv4 } from "uuid";
 
 type BarcodeDetectorInstance = {
     detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
@@ -56,10 +58,10 @@ export default function QrReaderPage() {
                         : "🏠 *Atualização Condomus*",
                     "",
                     "Olá, morador!",
-                    `O visitante ${validatedInvitation.visitorName} chegou à portaria.`,
+                    `O visitante ${validatedInvitation.name} chegou à portaria.`,
                     "",
                     "👤 *Dados do visitante*",
-                    `Nome: ${validatedInvitation.visitorName}`,
+                    `Nome: ${validatedInvitation.name}`,
                     `Tipo: ${validatedInvitation.visitorType}`,
                     validatedInvitation.additionalInfo
                         ? `Observação: ${validatedInvitation.additionalInfo}`
@@ -103,7 +105,7 @@ export default function QrReaderPage() {
             lastScannedTokenRef.current = token;
             void fetchValidateInvitation({
                 token,
-                validationId: crypto.randomUUID(),
+                validationId: uuidv4(),
                 validatedAt: new Date().toISOString(),
             });
         },
@@ -181,7 +183,7 @@ export default function QrReaderPage() {
         <AuthGuard>
             <HeaderComponent />
 
-            <main className="mx-auto mt-28 max-w-xl overflow-x-hidden px-4 pb-28">
+            <main className="mt-24 overflow-x-hidden px-3 pb-32 sm:px-4 lg:px-8">
                 <div className="mb-6">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
                         Controle de acessos
@@ -283,7 +285,7 @@ export default function QrReaderPage() {
                                 <p className="font-bold">{validationResult.data.message}</p>
                                 {validatedInvitation && (
                                     <p className="mt-1 text-sm text-emerald-800">
-                                        {validatedInvitation.visitorName} ·{" "}
+                                        {validatedInvitation.name} ·{" "}
                                         {validatedInvitation.visitorType}
                                     </p>
                                 )}
@@ -317,6 +319,7 @@ export default function QrReaderPage() {
                     </div>
                 )}
             </main>
+            <FooterComponent />
         </AuthGuard>
     );
 }

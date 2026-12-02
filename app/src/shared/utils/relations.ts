@@ -1,5 +1,5 @@
 export const Relations = {
-    GET_VISITORS_SCHEDULES: '/v1/accounts',
+    GET_VISITORS_SCHEDULES: '/v1/visitor-invitations',
     GET_VISITORS_COUNT: '/visitors-count',
     CREATE_VISITOR_INVITATION: '/v1/visitor-invitations',
     REVOKE_VISITOR_INVITATION: '/v1/visitor-invitations/revoke',

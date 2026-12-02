@@ -78,6 +78,30 @@ Fluxo principal:
 7. Após a validação, o porteiro pode abrir o WhatsApp com uma mensagem pronta
    para avisar o morador. O envio é confirmado manualmente e não usa API paga.
 
+## Autenticação e revalidação de sessão
+
+O login usa `POST /v1/auth/token` e armazena a sessão no `localStorage` sob a
+chave `condomus-auth-session`. Além do access token, a sessão mantém o refresh
+token retornado pelo backend.
+
+As requisições autenticadas pelo cliente HTTP:
+
+1. Renovam a sessão automaticamente quando o access token expira.
+2. Atualizam o access token e o refresh token após a rotação.
+3. Repetem uma vez a requisição original quando o backend responde `401`.
+4. Limpam a sessão quando o refresh token é inválido ou expirado.
+
+A renovação usa `POST /v1/auth/refresh` com:
+
+```json
+{
+  "refreshToken": "token armazenado na sessão"
+}
+```
+
+O endpoint deve retornar um novo `accessToken`, `expiresIn` e `refreshToken`.
+O refresh token não é enviado no header `Authorization`.
+
 ## Limitações atuais do mock
 
 - Os dados são mantidos em memória pelo mock server e são perdidos ao
@@ -85,7 +109,7 @@ Fluxo principal:
 - O número do WhatsApp do morador é fixo para testes e está definido em
   `mock/index.mjs`.
 - O envio pelo WhatsApp depende da confirmação manual do porteiro.
-- Não há autenticação real nem integração com backend.
+- A autenticação real depende do backend configurado em `NEXT_PUBLIC_API_URL`.
 - A validação offline está documentada, mas a sincronização real ainda depende
   do backend futuro.
 

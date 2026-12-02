@@ -1,5 +1,11 @@
 import { NativeRequest } from "./types/native-request";
 import { mocks } from "../../../mock/index.mjs";
+import {
+    getAuthSession,
+} from "src/domain/auth/services/session";
+import { refreshAuthSession } from "src/domain/auth/services/authentication";
+import { Environment } from "../config/environment";
+import { v4 as uuidv4 } from "uuid";
 
 class NativeCommunication {
     async request<T>(request: NativeRequest): Promise<T> {
@@ -9,7 +15,7 @@ class NativeCommunication {
 
         console.log('NODE_ENV:', process.env.NODE_ENV);
 
-        if (!isNative && process.env.NODE_ENV === 'development') {
+        if (Environment.useMocks && !isNative && process.env.NODE_ENV === 'development') {
             if (typeof window !== 'undefined') {
                 const isHttps = window.location.protocol === 'https:';
                 const mockOrigin = `${isHttps ? 'https' : 'http'}://${window.location.hostname}:${isHttps ? 9001 : 9000}`;
@@ -47,6 +53,78 @@ class NativeCommunication {
             }
 
             return await mockAPI(request) as T;
+        }
+
+        if (!Environment.useMocks && !isNative) {
+            const url = new URL(`${Environment.apiUrl}${request.rel}`);
+            const headers = new Headers(request.headers);
+            let session = getAuthSession();
+
+            if (
+                session?.accessToken &&
+                session.expiresAt &&
+                new Date(session.expiresAt).getTime() <= Date.now()
+            ) {
+                session = await refreshAuthSession();
+            }
+
+            const hasValidSession = session?.accessToken &&
+                session.expiresAt &&
+                new Date(session.expiresAt).getTime() > Date.now();
+
+            if (session && hasValidSession && !headers.has("Authorization")) {
+                headers.set("Authorization", `Bearer ${session.accessToken}`);
+            }
+
+            if (!headers.has("correlationId")) {
+                headers.set("correlationId", uuidv4());
+            }
+
+            if (!headers.has("flowId")) {
+                headers.set("flowId", uuidv4());
+            }
+
+            if (!headers.has("channelId")) {
+                headers.set("channelId", "web");
+            }
+
+            if (
+                request.method === "GET" &&
+                request.body &&
+                typeof request.body === "object"
+            ) {
+                Object.entries(request.body).forEach(([key, value]) => {
+                    url.searchParams.set(key, String(value));
+                });
+            }
+
+            const requestOptions = {
+                method: request.method,
+                headers,
+                body: request.method === "GET"
+                    ? undefined
+                    : JSON.stringify(request.body),
+            };
+
+            let response = await fetch(url, requestOptions);
+
+            if (response.status === 401 && session?.refreshToken) {
+                session = await refreshAuthSession();
+
+                if (session) {
+                    headers.set("Authorization", `Bearer ${session.accessToken}`);
+                    response = await fetch(url, {
+                        ...requestOptions,
+                        headers,
+                    });
+                }
+            }
+
+            if (!response.ok) {
+                throw new Error(`Backend request failed: ${response.status}`);
+            }
+
+            return await response.json() as T;
         }
 
         const message = JSON.stringify(request);

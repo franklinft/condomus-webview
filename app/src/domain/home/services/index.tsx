@@ -1,6 +1,8 @@
 import { VisitorSchedule } from "../data/data-visitors-scheduled";
 import { nativeCommunication } from "../../../shared/utils/native-communication";
 import { Relations } from "../../../shared/utils/relations";
+import { Environment } from "../../../shared/config/environment";
+import { v4 as uuidv4 } from "uuid";
 
 export interface VisitorSchedulesResponse {
     data: VisitorSchedule[];
@@ -10,6 +12,12 @@ export interface VisitorSchedulesResponse {
 const delay = (ms: number) =>
     new Promise(resolve => setTimeout(resolve, ms));
 
+export const forceGlobalErrorForDevelopment = (): void => {
+    if (Environment.forceGlobalError) {
+        throw new Error("Erro global forçado para validação da tela de erro.");
+    }
+};
+
 export const getVisitorsSchedules = async (): Promise<VisitorSchedule[]> => {
     await delay(2000);
 
@@ -17,10 +25,10 @@ export const getVisitorsSchedules = async (): Promise<VisitorSchedule[]> => {
         method: 'GET',
         rel: Relations.GET_VISITORS_SCHEDULES,
         headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'correlationId': '3e7b2b53-3e5d-456f-89d1-44d8976a49e1',
-            'flowId': 'f0352a99-f34c-4f40-8ffc-948105d11c92'
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            correlationId: uuidv4(),
+            flowId: uuidv4()
         },
     });
 

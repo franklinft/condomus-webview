@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     ? [Environment.webViewUrl]
     : [],
   output: 'export',
+  trailingSlash: true,
   images: {
     unoptimized: true,
   }

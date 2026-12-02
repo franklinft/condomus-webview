@@ -42,6 +42,7 @@ export default function LoginPage() {
             saveAuthSession({
                 authorized: true,
                 accessToken: token.accessToken,
+                refreshToken: token.refreshToken,
                 personId: token.personId,
                 accountId: token.accountId,
                 tenantId: token.tenantId,

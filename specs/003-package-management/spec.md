@@ -50,3 +50,18 @@ o expurgo automático da imagem.
   imagem.
 - Manter o fluxo principal em uma única tela para reduzir o tempo de operação
   da portaria.
+- Usar `w-full` somente nos cards principais de registro e histórico quando
+  eles precisarem ocupar toda a largura disponível em notebooks e desktops.
+  Painéis internos e indicadores devem manter sua contenção natural.
+- Manter a tela utilizável em celulares sem rolagem horizontal acidental,
+  reorganizando indicadores, formulário e histórico com breakpoints do Tailwind.
+- Renderizar os painéis de registro e histórico com `flex-row` e `flex-wrap`,
+  permitindo alinhamento em linha e quebra em telas estreitas.
+
+## Critérios de aceite responsivos
+
+- [ ] A tela de encomendas ocupa toda a largura disponível em notebooks e
+  desktops.
+- [ ] Os indicadores, o formulário e o histórico permanecem legíveis e
+  acessíveis em telas estreitas.
+- [ ] Nenhum conteúdo fica encoberto pelo cabeçalho ou rodapé fixos.

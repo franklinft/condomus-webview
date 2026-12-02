@@ -13,6 +13,20 @@ páginas, layouts ou estados de carregamento, erro e sucesso.
 - Para valores dinâmicos compatíveis com Tailwind, use classes arbitrárias,
   como `w-[var(--panel-width)]`, em vez de `style`.
 - Preserve o padrão visual existente, a responsividade e a acessibilidade.
+- Comece pelo viewport estreito: use layout mobile-first e adicione breakpoints
+  apenas para ampliar ou reorganizar o conteúdo em telas maiores.
+- Use `w-full` somente nos cards principais que precisam ocupar a largura
+  disponível. Não aplique `w-full` automaticamente em páginas, painéis
+  internos ou menus de opções; use a contenção e o tamanho natural adequados
+  ao componente.
+- Renderize painéis relacionados com `flex flex-row flex-wrap`, mantendo-os
+  lado a lado quando houver espaço e permitindo quebra em telas estreitas sem
+  comprimir textos ou áreas de toque.
+- Garanta que cada estado permaneça utilizável em celular, tablet e desktop,
+  incluindo textos longos, formulários, botões, cards, navegação fixa e áreas
+  de toque.
+- Valide que a página não cria rolagem horizontal e que o conteúdo não fica
+  escondido atrás de cabeçalho ou rodapé fixos.
 - Reutilize componentes e classes existentes antes de duplicar estilos.
 - Mantenha estados visuais explícitos para loading, vazio, sucesso, erro,
   foco, hover e disabled quando aplicável.

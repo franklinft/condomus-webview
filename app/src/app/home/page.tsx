@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect } from "react";
 import HomeComponent from "src/domain/home/components";
-import { getVisitorsSchedules } from "src/domain/home/services";
+import {
+    forceGlobalErrorForDevelopment,
+    getVisitorsSchedules,
+} from "src/domain/home/services";
 import { HeaderComponent } from "../../shared/components/header/header";
 import FooterComponent from "src/shared/components/footer/footer";
 import { useService } from "../../shared/hooks/use-service";
@@ -14,6 +17,8 @@ import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
 import { getAuthSession } from "src/domain/auth/services/session";
 
 export default function HomePage() {
+    forceGlobalErrorForDevelopment();
+
     const {
         fetch: fetchVisitorsSchedules,
         result,
