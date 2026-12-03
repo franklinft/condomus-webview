@@ -1,6 +1,15 @@
 const visitorInvitations = [];
 const visitorInvitationsStorageKey = 'condomus-visitor-invitations';
 const packages = [];
+const tenants = [
+  {
+    id: 'tenant-residencial-milano-1',
+    name: 'Residencial Milano',
+    cnpj: '11444777000161',
+    host: 'milano1.condommus.com.br',
+    status: 'active'
+  }
+];
 const residents = [
   {
     id: 'resident-001',
@@ -38,6 +47,13 @@ const mockUsers = [
     password: '123456',
     personId: 'person-001',
     displayName: 'Morador Condomus',
+    role: 'resident',
+    permissions: [
+      'visitors.read',
+      'visitors.create',
+      'packages.read',
+      'packages.create'
+    ],
     associations: [
       {
         accountId: 'account-001',
@@ -51,6 +67,8 @@ const mockUsers = [
     password: '123456',
     personId: 'person-002',
     displayName: 'Conta Inativa',
+    role: 'resident',
+    permissions: [],
     associations: [
       {
         accountId: 'account-002',
@@ -58,10 +76,31 @@ const mockUsers = [
         accountStatus: 'inactive'
       }
     ]
+  },
+  {
+    email: 'admin@condomus.com',
+    password: '123456',
+    personId: 'person-admin-001',
+    displayName: 'Administrador Condomus',
+    role: 'admin',
+    permissions: [
+      'ALL'
+    ],
+    associations: [
+      {
+        accountId: 'account-admin-001',
+        tenantId: 'tenant-residencial-milano-1',
+        accountStatus: 'active'
+      }
+    ]
   }
 ];
 const authSessions = new Map();
+const refreshSessions = new Map();
 const authTokenExpirationMs = 60 * 60 * 1000;
+
+const isTenantActive = (tenantId) =>
+  tenants.find((tenant) => tenant.id === tenantId)?.status === 'active';
 
 const getBearerToken = (request) => {
   const authorization = request?.headers?.Authorization ||
@@ -149,8 +188,7 @@ const getInvitationSchedule = (invitation) => ({
     : invitation.status
 });
 
-export const mocks = {
-  '/v1/auth/login': async (request) => {
+const authenticateMockUser = async (request) => {
     const credentials = request.body || {};
     const user = mockUsers.find(
       (item) => item.email === credentials.email &&
@@ -166,14 +204,17 @@ export const mocks = {
 
     const association = user.associations[0];
     const accessToken = `mock-token-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const refreshToken = `mock-refresh-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const expiresAt = Date.now() + authTokenExpirationMs;
 
     authSessions.set(accessToken, {
       ...user,
       ...association,
       accessToken,
+      refreshToken,
       expiresAt
     });
+    refreshSessions.set(refreshToken, accessToken);
 
     return {
       success: true,
@@ -182,12 +223,109 @@ export const mocks = {
         tokenType: 'Bearer',
         expiresIn: authTokenExpirationMs / 1000,
         expiresAt: new Date(expiresAt).toISOString(),
+        refreshToken,
         personId: user.personId,
         accountId: association.accountId,
-        tenantId: association.tenantId
+        tenantId: association.tenantId,
+        tenantActive: isTenantActive(association.tenantId)
       }
     };
+};
+
+const refreshAuthMockSession = async (request) => {
+  const requestedRefreshToken = request.body?.refreshToken;
+  const currentAccessToken = refreshSessions.get(requestedRefreshToken);
+  const session = authSessions.get(currentAccessToken);
+
+  if (!session || session.expiresAt <= Date.now()) {
+    return {
+      success: false,
+      data: null
+    };
+  }
+
+  const accessToken = `mock-token-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const refreshToken = `mock-refresh-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const expiresAt = Date.now() + authTokenExpirationMs;
+
+  authSessions.delete(currentAccessToken);
+  refreshSessions.delete(requestedRefreshToken);
+  authSessions.set(accessToken, {
+    ...session,
+    accessToken,
+    refreshToken,
+    expiresAt
+  });
+  refreshSessions.set(refreshToken, accessToken);
+
+  return {
+    success: true,
+    data: {
+      accessToken,
+      tokenType: 'Bearer',
+      expiresIn: authTokenExpirationMs / 1000,
+      expiresAt: new Date(expiresAt).toISOString(),
+      refreshToken,
+      personId: session.personId,
+      accountId: session.accountId,
+      tenantId: session.tenantId,
+      tenantActive: isTenantActive(session.tenantId)
+    }
+  };
+};
+
+const getUserProfileMock = (request) => {
+  const match = request.rel.match(/^\/v1\/tenants\/([^/]+)\/users\/([^/]+)$/);
+  const user = mockUsers.find((item) =>
+    item.personId === match?.[2] &&
+    item.associations.some((association) =>
+      association.tenantId === match?.[1]
+    )
+  );
+  const association = user?.associations.find(
+    (item) => item.tenantId === match?.[1]
+  );
+
+  if (!user || !association) {
+    return {
+      success: false,
+      data: null
+    };
+  }
+
+  return {
+    personId: user.personId,
+    accountId: association.accountId,
+    tenantId: association.tenantId,
+    email: user.email,
+    name: user.displayName,
+    role: user.role,
+    permissions: user.permissions,
+    accountStatus: association.accountStatus,
+    active: association.accountStatus === 'active'
+  };
+};
+
+const userProfileMocks = Object.fromEntries(
+  mockUsers.flatMap((user) =>
+    user.associations.map((association) => [
+      `/v1/tenants/${association.tenantId}/users/${user.personId}`,
+      getUserProfileMock
+    ])
+  )
+);
+
+export const mocks = {
+  '/v1/auth/login': authenticateMockUser,
+  '/v1/auth/token': async (request) => {
+    const response = await authenticateMockUser(request);
+    return response.data;
   },
+  '/v1/auth/refresh': async (request) => {
+    const response = await refreshAuthMockSession(request);
+    return response.data;
+  },
+  ...userProfileMocks,
 
   '/v1/auth/authorize': async (request) => {
     const token = getBearerToken(request);
@@ -216,7 +354,9 @@ export const mocks = {
           accountId: session.accountId,
           tenantId: session.tenantId,
           accountStatus: session.accountStatus,
-          displayName: session.displayName
+          displayName: session.displayName,
+          role: session.role,
+          permissions: session.permissions
         }
       };
     }
@@ -230,7 +370,9 @@ export const mocks = {
         accountId: session.accountId,
         tenantId: session.tenantId,
         accountStatus: session.accountStatus,
-        displayName: session.displayName
+        displayName: session.displayName,
+        role: session.role,
+        permissions: session.permissions
       }
     };
   },
@@ -379,6 +521,67 @@ export const mocks = {
     success: true,
     data: residents
   }),
+
+  '/v1/tenants': async (request) => {
+    if (request.method === 'GET') {
+      return {
+        success: true,
+        data: tenants
+      };
+    }
+
+    const name = request.body?.name?.trim();
+    const cnpj = request.body?.cnpj?.replace(/\D/g, '');
+    const host = request.body?.host?.trim().toLowerCase();
+
+    if (!name || !cnpj || !host) {
+      return {
+        success: false,
+        data: null
+      };
+    }
+
+    const tenant = {
+      id: `tenant-${Date.now()}`,
+      name,
+      cnpj,
+      host,
+      status: 'active'
+    };
+
+    tenants.unshift(tenant);
+
+    return {
+      success: true,
+      data: tenant
+    };
+  },
+
+  '/v1/tenants/status': async (request) => {
+    if (request.method !== 'PUT') {
+      return {
+        success: false,
+        data: null
+      };
+    }
+
+    const tenantId = request.headers?.tenantId || request.headers?.tenantid;
+    const tenant = tenants.find((item) => item.id === tenantId);
+
+    if (!tenant || typeof request.body?.active !== 'boolean') {
+      return {
+        success: false,
+        data: null
+      };
+    }
+
+    tenant.status = request.body.active ? 'active' : 'inactive';
+
+    return {
+      success: true,
+      data: tenant
+    };
+  },
 
   '/v1/visitor-invitations/revoke': async (request) => {
     syncVisitorInvitations();

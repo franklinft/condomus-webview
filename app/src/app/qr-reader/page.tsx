@@ -10,6 +10,11 @@ import { ValidateVisitorInvitationData } from "src/domain/visitor-qr/data/invita
 import { HeaderComponent } from "src/shared/components/header/header";
 import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
 import FooterComponent from "src/shared/components/footer/footer";
+import { OperationalGuard } from "src/shared/components/operational-guard/operational-guard";
+import {
+    getAuthSession,
+    isPlatformAdmin,
+} from "src/domain/auth/services/session";
 import { v4 as uuidv4 } from "uuid";
 
 type BarcodeDetectorInstance = {
@@ -113,6 +118,10 @@ export default function QrReaderPage() {
     );
 
     useEffect(() => {
+        if (isPlatformAdmin(getAuthSession())) {
+            return;
+        }
+
         let isActive = true;
         const detectorConstructor = (window as BarcodeDetectorWindow)
             .BarcodeDetector;
@@ -181,9 +190,10 @@ export default function QrReaderPage() {
 
     return (
         <AuthGuard>
-            <HeaderComponent />
+            <OperationalGuard>
+                <HeaderComponent />
 
-            <main className="mt-24 overflow-x-hidden px-3 pb-32 sm:px-4 lg:px-8">
+            <main className="mt-24 overflow-x-hidden px-5 pb-32 sm:px-5 lg:px-8">
                 <div className="mb-6">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
                         Controle de acessos
@@ -319,7 +329,8 @@ export default function QrReaderPage() {
                     </div>
                 )}
             </main>
-            <FooterComponent />
+                <FooterComponent />
+            </OperationalGuard>
         </AuthGuard>
     );
 }

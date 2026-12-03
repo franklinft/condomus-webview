@@ -9,7 +9,7 @@ type ErrorScreenProps = {
 
 export function ErrorScreen({ reset }: ErrorScreenProps) {
     return (
-        <main className="flex min-h-screen flex-col bg-white px-6 pb-8 pt-12 text-left">
+        <main className="flex h-dvh flex-col overflow-hidden bg-white px-6 pb-8 pt-12 text-left">
             <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-start">
                 <span className="mb-6 inline-flex text-red-600">
                     <AlertTriangle size={36} aria-hidden="true" />
@@ -22,7 +22,7 @@ export function ErrorScreen({ reset }: ErrorScreenProps) {
                     volte para a tela inicial.
                 </p>
             </div>
-            <div className="mx-auto mt-8 flex w-full max-w-lg flex-col justify-start gap-3 sm:flex-row">
+            <div className="mx-auto mt-8 flex w-full max-w-lg shrink-0 flex-col justify-start gap-3 sm:flex-row">
                 <button
                     type="button"
                     onClick={reset}

@@ -22,6 +22,7 @@ import {
 import { QrCode } from "src/domain/visitor-qr/components/qr-code";
 import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
 import FooterComponent from "src/shared/components/footer/footer";
+import { OperationalGuard } from "src/shared/components/operational-guard/operational-guard";
 
 type NewInvitationForm = {
     name: string;
@@ -114,16 +115,17 @@ export default function NewInvitationPage() {
     };
 
     const getButtonClass = (type: string) =>
-        `relative flex min-w-[7rem] flex-1 flex-col items-center gap-2 rounded-2xl border p-3 text-sm font-bold transition-all ${selectedType === type
+        `relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl border p-3 text-sm font-bold transition-all ${selectedType === type
             ? "border-blue-700 bg-blue-50 text-blue-900 ring-2 ring-blue-100"
             : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50"
         }`;
 
     return (
         <AuthGuard>
-            <HeaderComponent />
+            <OperationalGuard>
+                <HeaderComponent />
 
-            <main className="mt-24 overflow-x-hidden px-3 pb-32 sm:px-4 lg:px-8">
+            <main className="mt-24 overflow-x-hidden px-5 pb-32 sm:px-5 lg:px-8">
                 <div className="mb-6">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
                         Controle de acessos
@@ -257,7 +259,7 @@ export default function NewInvitationPage() {
                             Tipo de visitante
                         </label>
 
-                        <div className="flex min-w-0 flex-row flex-wrap gap-2">
+                        <div className="flex min-w-0 flex-row flex-nowrap gap-2">
                             <button
                                 type="button"
                                 aria-pressed={selectedType === "Convidado"}
@@ -401,7 +403,8 @@ export default function NewInvitationPage() {
                     </form>
                 )}
             </main>
-            <FooterComponent />
+                <FooterComponent />
+            </OperationalGuard>
         </AuthGuard>
     );
 }

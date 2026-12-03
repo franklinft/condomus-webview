@@ -9,7 +9,11 @@ import {
     authenticate,
     getUserProfile,
 } from "src/domain/auth/services/authentication";
-import { saveAuthSession } from "src/domain/auth/services/session";
+import {
+    clearAuthSession,
+    isPlatformAdmin,
+    saveAuthSession,
+} from "src/domain/auth/services/session";
 
 type LoginForm = {
     email: string;
@@ -37,6 +41,13 @@ export default function LoginPage() {
 
         try {
             const token = await authenticate(data);
+
+            if (token.tenantActive === false) {
+                clearAuthSession();
+                router.push("/ineligible");
+                return;
+            }
+
             const profile = await getUserProfile(token);
 
             saveAuthSession({
@@ -51,8 +62,10 @@ export default function LoginPage() {
                     | "inactive",
                 displayName: profile.name,
                 expiresAt: token.expiresAt,
+                role: profile.role,
+                permissions: profile.permissions,
             });
-            router.push("/home");
+            router.push(isPlatformAdmin(profile) ? "/admin/tenants" : "/home");
         } catch (error) {
             setErrorMessage(
                 error instanceof Error

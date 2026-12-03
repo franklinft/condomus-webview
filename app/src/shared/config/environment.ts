@@ -5,7 +5,7 @@ export const Environment = {
     apiUrl:
         process.env.NEXT_PUBLIC_API_URL ??
         "http://localhost:8080",
-    useMocks: process.env.NEXT_PUBLIC_USE_MOCKS !== "false",
+    useMocks: process.env.NEXT_PUBLIC_USE_MOCKS === "true",
     forceGlobalError:
         process.env.NEXT_PUBLIC_FORCE_GLOBAL_ERROR === "true",
 };

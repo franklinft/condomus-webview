@@ -76,7 +76,11 @@ autorizada para uso do aplicativo.
 
 ### 4.1 Login
 
-`POST /v1/auth/login`
+`POST /v1/auth/token`
+
+O frontend atualmente usa `/v1/auth/token` para o login. Um backend que
+exponha apenas `/v1/auth/login` exigirá uma alteração explícita no cliente ou
+um endpoint compatível.
 
 Request:
 

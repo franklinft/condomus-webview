@@ -11,9 +11,9 @@ app.use((request, response, next) => {
     response.header('Access-Control-Allow-Origin', request.headers.origin || '*');
     response.header(
         'Access-Control-Allow-Headers',
-        'Content-Type, Accept, Authorization, correlationId, flowId',
+        'Content-Type, Accept, Authorization, correlationId, flowId, tenantId',
     );
-    response.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    response.header('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
 
     if (request.method === 'OPTIONS') {
         return response.sendStatus(204);

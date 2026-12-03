@@ -109,7 +109,13 @@ O refresh token não é enviado no header `Authorization`.
 - O número do WhatsApp do morador é fixo para testes e está definido em
   `mock/index.mjs`.
 - O envio pelo WhatsApp depende da confirmação manual do porteiro.
-- A autenticação real depende do backend configurado em `NEXT_PUBLIC_API_URL`.
+- Para usar o backend real, configure `NEXT_PUBLIC_USE_MOCKS=false` e
+  `NEXT_PUBLIC_API_URL` (por padrão, `http://localhost:8080`). O login usa
+  `POST /v1/auth/token`; as respostas de autenticação podem ser diretas ou
+  usar o envelope `{ success, data }`. A tela administrativa `/admin/tenants`
+  usa `GET /v1/tenants` e `POST /v1/tenants` com o corpo `{ name }`. O transporte
+  envia o bearer token da sessão, renova tokens expirados e repete uma requisição
+  uma vez após `401`.
 - A validação offline está documentada, mas a sincronização real ainda depende
   do backend futuro.
 

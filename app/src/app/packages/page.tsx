@@ -18,6 +18,11 @@ import {
 import { getResidents } from "src/domain/packages/services/residents";
 import { useService } from "src/shared/hooks/use-service";
 import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
+import { OperationalGuard } from "src/shared/components/operational-guard/operational-guard";
+import {
+    getAuthSession,
+    isPlatformAdmin,
+} from "src/domain/auth/services/session";
 
 export default function PackagesPage() {
     const {
@@ -35,6 +40,10 @@ export default function PackagesPage() {
     } = useService(useCallback(() => getResidents(), []));
 
     useEffect(() => {
+        if (isPlatformAdmin(getAuthSession())) {
+            return;
+        }
+
         void fetchPackages();
         void fetchResidents();
     }, [fetchPackages, fetchResidents]);
@@ -57,8 +66,9 @@ export default function PackagesPage() {
 
     return (
         <AuthGuard>
-            <HeaderComponent />
-            <main className="mt-24 overflow-x-hidden px-3 pb-32 sm:px-4 lg:px-8">
+            <OperationalGuard>
+                <HeaderComponent />
+                <main className="mt-24 overflow-x-hidden px-5 pb-32 sm:px-5 lg:px-8">
                 <div className="mb-6">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
                         Portaria
@@ -103,8 +113,9 @@ export default function PackagesPage() {
                         <PackageList packages={packages} />
                     </div>
                 </div>
-            </main>
-            <FooterComponent />
+                </main>
+                <FooterComponent />
+            </OperationalGuard>
         </AuthGuard>
     );
 }

@@ -1,4 +1,4 @@
-import { AuthSession } from "../data/auth";
+import { AuthSession, normalizePermissions, normalizeRole } from "../data/auth";
 
 const authSessionStorageKey = "condomus-auth-session";
 
@@ -28,4 +28,22 @@ export const getAuthSession = (): AuthSession | null => {
         globalThis.localStorage?.removeItem(authSessionStorageKey);
         return null;
     }
+};
+
+export const isPlatformAdmin = (
+    session: Pick<AuthSession, "role" | "permissions"> | null | undefined,
+) => normalizeRole(session?.role) === "admin" &&
+    normalizePermissions(session?.permissions).includes("all");
+
+export const hasPermission = (
+    session: Pick<AuthSession, "role" | "permissions"> | null | undefined,
+    permission: string,
+) => {
+    const normalizedPermissions = normalizePermissions(session?.permissions);
+
+    if (isPlatformAdmin(session)) {
+        return true;
+    }
+
+    return normalizedPermissions.includes(permission.trim().toLowerCase());
 };

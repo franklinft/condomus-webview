@@ -189,10 +189,29 @@ Padrão para telas de erro:
   com o fundo.
 - Organize a tela como uma coluna flexível, usando `flex-1` no conteúdo para
   manter as ações na base da página.
+- Use `h-dvh` com `overflow-hidden` no container principal e `shrink-0` na
+  área de ações para impedir rolagem vertical acidental.
 - Disponha as ações principais na base: tentar novamente e voltar ao login,
   com foco visível, área de toque adequada e layout responsivo.
 - Use mensagens curtas, claras e em português; não exponha detalhes técnicos
   do erro ao usuário.
+
+Padrão para telas de acesso restrito:
+
+- Reutilize o mesmo alinhamento, margens e posicionamento vertical das telas de
+  erro global: fundo branco, conteúdo alinhado à esquerda, `px-6`, `pt-12`,
+  `pb-8` e coluna com `flex-1`.
+- Use um ícone de alerta sem background próprio e um bloco de conteúdo com
+  `max-w-lg`, mantendo a leitura confortável em telas estreitas e largas.
+- Posicione as ações na base da tela, com `mt-8`, `gap-3` e quebra para coluna
+  em telas estreitas; destaque a ação principal com o mesmo botão azul da tela
+  de erro global.
+- Use `h-dvh` com `overflow-hidden` no container principal e mantenha o
+  conteúdo textual compacto o suficiente para não gerar rolagem vertical.
+- Explique que o usuário está autenticado, mas não possui a permissão
+  necessária, sem expor detalhes técnicos ou códigos internos.
+- Ofereça sempre uma saída clara para o fluxo permitido e uma ação explícita
+  para encerrar a sessão, com foco visível e área de toque adequada.
 
 ## Regras de trabalho
 

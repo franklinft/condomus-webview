@@ -11,9 +11,15 @@ export const Relations = {
     GET_PACKAGES: '/v1/packages',
     GET_RESIDENTS: '/v1/residents',
     CREATE_PACKAGE: '/v1/packages',
+    GET_TENANTS: '/v1/tenants',
+    CREATE_TENANT: '/v1/tenants',
+    UPDATE_TENANT_STATUS: (): "/v1/tenants/status" => "/v1/tenants/status",
     AUTH_LOGIN: '/v1/auth/login',
     AUTH_AUTHORIZE: '/v1/auth/authorize',
 } as const;
 
+type StaticRelations = Omit<typeof Relations, "UPDATE_TENANT_STATUS">;
+
 export type Relation =
-    (typeof Relations)[keyof typeof Relations];
+    | StaticRelations[keyof StaticRelations]
+    | "/v1/tenants/status";

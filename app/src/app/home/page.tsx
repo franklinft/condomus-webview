@@ -14,7 +14,11 @@ import {
     getPendingAuthorizations,
 } from "src/domain/visitor-qr/services/invitations";
 import { AuthGuard } from "src/shared/components/auth-guard/auth-guard";
-import { getAuthSession } from "src/domain/auth/services/session";
+import { OperationalGuard } from "src/shared/components/operational-guard/operational-guard";
+import {
+    getAuthSession,
+    isPlatformAdmin,
+} from "src/domain/auth/services/session";
 
 export default function HomePage() {
     forceGlobalErrorForDevelopment();
@@ -27,6 +31,10 @@ export default function HomePage() {
     );
 
     useEffect(() => {
+        if (isPlatformAdmin(getAuthSession())) {
+            return;
+        }
+
         void fetchVisitorsSchedules();
     }, [fetchVisitorsSchedules]);
 
@@ -45,6 +53,10 @@ export default function HomePage() {
     );
 
     useEffect(() => {
+        if (isPlatformAdmin(getAuthSession())) {
+            return;
+        }
+
         void fetchPendingAuthorizations();
         const interval = window.setInterval(() => {
             void fetchPendingAuthorizations();
@@ -68,18 +80,20 @@ export default function HomePage() {
 
     return (
         <AuthGuard>
-            <HeaderComponent />
-            <div className="mb-24 px-6">
-                <HomeComponent
-                    displayName={displayName}
-                    visitorsSchedules={visitorsSchedules}
-                    isLoading={result.isLoading}
-                    error={error}
-                    pendingAuthorizations={pendingAuthorizationsResult.data ?? []}
-                    onAuthorizeInvitation={handleAuthorizeInvitation}
-                />
-            </div>
-            <FooterComponent />
+            <OperationalGuard>
+                <HeaderComponent />
+                <div className="mb-24 px-6">
+                    <HomeComponent
+                        displayName={displayName}
+                        visitorsSchedules={visitorsSchedules}
+                        isLoading={result.isLoading}
+                        error={error}
+                        pendingAuthorizations={pendingAuthorizationsResult.data ?? []}
+                        onAuthorizeInvitation={handleAuthorizeInvitation}
+                    />
+                </div>
+                <FooterComponent />
+            </OperationalGuard>
         </AuthGuard>
     );
 }

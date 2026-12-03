@@ -27,17 +27,17 @@ export function AuthGuard({ children }: AuthGuardProps) {
     const isAuthorized = useSyncExternalStore(
         subscribeToAuthSession,
         hasValidAuthSession,
-        () => false,
+        () => null,
     );
 
     useEffect(() => {
-        if (!isAuthorized) {
+        if (isAuthorized === false) {
             clearAuthSession();
             router.replace("/login");
         }
     }, [isAuthorized, router]);
 
-    if (!isAuthorized) {
+    if (isAuthorized === null || !isAuthorized) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
                 <p className="text-sm font-medium text-slate-500">
