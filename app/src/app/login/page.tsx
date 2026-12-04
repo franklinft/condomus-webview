@@ -42,21 +42,21 @@ export default function LoginPage() {
         try {
             const token = await authenticate(data);
 
-            if (token.tenantActive === false) {
+            const profile = await getUserProfile(token);
+
+            if (profile.tenantActive === false) {
                 clearAuthSession();
                 router.push("/ineligible");
                 return;
             }
 
-            const profile = await getUserProfile(token);
-
             saveAuthSession({
                 authorized: true,
                 accessToken: token.accessToken,
                 refreshToken: token.refreshToken,
-                personId: token.personId,
-                accountId: token.accountId,
-                tenantId: token.tenantId,
+                personId: profile.personId,
+                accountId: profile.accountId,
+                tenantId: profile.tenantId,
                 accountStatus: profile.accountStatus.toLowerCase() as
                     | "active"
                     | "inactive",
@@ -178,6 +178,12 @@ export default function LoginPage() {
                         Criar cadastro
                     </Link>
                 </p>
+                <Link
+                    href="/install"
+                    className="block text-center text-sm font-bold text-blue-900 hover:text-blue-700"
+                >
+                    Instalar o aplicativo no celular
+                </Link>
             </form>
                 <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-blue-100">
                     <ShieldCheck size={15} />

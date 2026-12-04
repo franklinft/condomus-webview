@@ -7,6 +7,7 @@ const tenants = [
     name: 'Residencial Milano',
     cnpj: '11444777000161',
     host: 'milano1.condommus.com.br',
+    logo: '',
     status: 'active'
   }
 ];
@@ -315,16 +316,79 @@ const userProfileMocks = Object.fromEntries(
   )
 );
 
+const getAuthProfileMock = (request) => {
+  const token = getBearerToken(request);
+  const session = authSessions.get(token);
+
+  if (!session || session.expiresAt <= Date.now()) {
+    authSessions.delete(token);
+    return {
+      success: false,
+      data: null
+    };
+  }
+
+  return {
+    personId: session.personId,
+    accountId: session.accountId,
+    tenantId: session.tenantId,
+    email: session.email,
+    name: session.displayName,
+    role: session.role,
+    permissions: session.permissions,
+    accountStatus: session.accountStatus,
+    active: session.accountStatus === 'active',
+    tenantActive: isTenantActive(session.tenantId)
+  };
+};
+
 export const mocks = {
   '/v1/auth/login': authenticateMockUser,
   '/v1/auth/token': async (request) => {
     const response = await authenticateMockUser(request);
-    return response.data;
+    if (!response.data) {
+      return response;
+    }
+
+    const {
+      accessToken,
+      tokenType,
+      expiresIn,
+      expiresAt,
+      refreshToken
+    } = response.data;
+
+    return {
+      accessToken,
+      tokenType,
+      expiresIn,
+      expiresAt,
+      refreshToken
+    };
   },
   '/v1/auth/refresh': async (request) => {
     const response = await refreshAuthMockSession(request);
-    return response.data;
+    if (!response.data) {
+      return response;
+    }
+
+    const {
+      accessToken,
+      tokenType,
+      expiresIn,
+      expiresAt,
+      refreshToken
+    } = response.data;
+
+    return {
+      accessToken,
+      tokenType,
+      expiresIn,
+      expiresAt,
+      refreshToken
+    };
   },
+  '/v1/auth/profile': getAuthProfileMock,
   ...userProfileMocks,
 
   '/v1/auth/authorize': async (request) => {
@@ -533,6 +597,9 @@ export const mocks = {
     const name = request.body?.name?.trim();
     const cnpj = request.body?.cnpj?.replace(/\D/g, '');
     const host = request.body?.host?.trim().toLowerCase();
+    const logo = typeof request.body?.logo === 'string'
+      ? request.body.logo
+      : '';
 
     if (!name || !cnpj || !host) {
       return {
@@ -546,6 +613,7 @@ export const mocks = {
       name,
       cnpj,
       host,
+      logo,
       status: 'active'
     };
 

@@ -87,7 +87,7 @@ export default function TenantsPage() {
                             Administração
                         </p>
                         <h1 className="mt-1 text-3xl font-bold text-slate-950">
-                            Tenants
+                            Condomínios
                         </h1>
                         <p className="mt-2 text-slate-500">
                             Crie e acompanhe os condomínios disponíveis na plataforma.
@@ -96,12 +96,12 @@ export default function TenantsPage() {
 
                     {Boolean(createTenantResult.error) && (
                         <p className="mb-5 rounded-2xl bg-red-50 p-3 text-sm text-red-700">
-                            Não foi possível criar o tenant.
+                            Não foi possível criar o condomínio.
                         </p>
                     )}
                     {Boolean(updateTenantStatusResult.error) && (
                         <p className="mb-5 rounded-2xl bg-red-50 p-3 text-sm text-red-700">
-                            Não foi possível atualizar o status do tenant.
+                            Não foi possível atualizar o status do condomínio.
                         </p>
                     )}
 

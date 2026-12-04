@@ -13,7 +13,7 @@ export default function FooterComponent() {
     const currentPathname = pathname.replace(/\/+$/, "") || "/";
     const isAdmin = isPlatformAdmin(getAuthSession());
     const menuItems = isAdmin
-        ? [{ label: "Tenants", icon: Building2, route: "/admin/tenants" }]
+        ? [{ label: "Condomínios", icon: Building2, route: "/admin/tenants" }]
         : [
               { label: "Home", icon: House, route: "/home" },
               { label: "Ler QR", icon: QrCode, route: "/qr-reader" },

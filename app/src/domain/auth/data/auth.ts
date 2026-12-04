@@ -11,10 +11,6 @@ export type AuthTokenResponse = {
     expiresIn: number;
     expiresAt: string;
     refreshToken: string;
-    personId: string;
-    accountId: string;
-    tenantId: string;
-    tenantActive: boolean;
 };
 
 export type UserProfile = {
@@ -27,6 +23,7 @@ export type UserProfile = {
     permissions: string[];
     accountStatus: string;
     active: boolean;
+    tenantActive: boolean;
 };
 
 export type AuthorizationResponse = {

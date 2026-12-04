@@ -17,10 +17,6 @@ type BackendTokenResponse = {
     accessToken: string;
     expiresIn: number;
     refreshToken: string;
-    personId: string;
-    accountId: number | string;
-    tenantId: string;
-    tenantActive: boolean;
 };
 
 type ApiEnvelope<T> = {
@@ -84,10 +80,6 @@ export const authenticate = async (
         expiresIn: data.expiresIn,
         expiresAt: new Date(Date.now() + data.expiresIn * 1000).toISOString(),
         refreshToken: data.refreshToken,
-        personId: data.personId,
-        accountId: String(data.accountId),
-        tenantId: data.tenantId,
-        tenantActive: data.tenantActive,
     };
 };
 
@@ -122,10 +114,6 @@ export const refreshAccessToken = async (
         expiresIn: data.expiresIn,
         expiresAt: new Date(Date.now() + data.expiresIn * 1000).toISOString(),
         refreshToken: data.refreshToken,
-        personId: String(data.personId),
-        accountId: String(data.accountId),
-        tenantId: data.tenantId,
-        tenantActive: data.tenantActive,
     };
 };
 
@@ -169,18 +157,15 @@ export const refreshAuthSession = async () => {
 export const getUserProfile = async (
     token: AuthTokenResponse,
 ): Promise<UserProfile> => {
-    const response = await fetch(
-        `${Environment.apiUrl}/v1/tenants/${token.tenantId}/users/${token.personId}`,
-        {
-            method: "GET",
-            headers: {
-                Accept: "application/json",
-                Authorization: `Bearer ${token.accessToken}`,
-                correlationId: uuidv4(),
-                flowId: uuidv4(),
-            },
+    const response = await fetch(`${Environment.apiUrl}/v1/auth/profile`, {
+        method: "GET",
+        headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token.accessToken}`,
+            correlationId: uuidv4(),
+            flowId: uuidv4(),
         },
-    );
+    });
 
     if (!response.ok) {
         throw new Error("Não foi possível carregar os dados cadastrais.");

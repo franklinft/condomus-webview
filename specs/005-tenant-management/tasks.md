@@ -1,4 +1,4 @@
-# Tarefas: gestão de tenants
+# Tarefas: gestão de condomínios
 
 ## Implementação
 
@@ -6,6 +6,9 @@
 - [x] Adicionar endpoints mock de listagem e criação.
 - [x] Criar guarda de acesso administrativo.
 - [x] Criar formulário de criação e lista de tenants.
+- [x] Renomear a terminologia da interface para condomínios.
+- [x] Adicionar upload opcional de logomarca na criação do condomínio.
+- [x] Persistir e exibir a logomarca no contrato mock.
 - [x] Adicionar rota administrativa autenticada `/admin/tenants`.
 - [x] Estruturar usuários mockados com `role` e `permissions`.
 - [x] Adicionar contratos mock de token, refresh e perfil do usuário.
@@ -48,3 +51,7 @@
 - [x] Adicionar ação de ativação/inativação na lista administrativa, com
   estados de carregamento e erro.
 - [x] Atualizar o mock HTTP para suportar o PUT dinâmico de status.
+- [x] Adicionar manifest, ícones e registro seguro do service worker para
+  instalação como PWA.
+- [x] Criar link público `/install` com instalação nativa e instruções para
+  Android e iPhone.

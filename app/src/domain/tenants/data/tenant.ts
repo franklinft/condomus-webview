@@ -5,6 +5,7 @@ export type TenantRecord = {
     name: string;
     cnpj?: string;
     host?: string;
+    logo?: string;
     status: TenantStatus;
 };
 
@@ -12,4 +13,5 @@ export type CreateTenantData = {
     name: string;
     cnpj: string;
     host: string;
+    logo?: string;
 };

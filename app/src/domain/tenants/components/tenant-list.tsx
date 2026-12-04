@@ -32,7 +32,7 @@ export function TenantList({
                         Ambientes cadastrados
                     </p>
                     <h2 className="mt-1 text-xl font-bold text-slate-900">
-                        Tenants
+                        Condomínios
                     </h2>
                 </div>
                 <span className="rounded-2xl bg-blue-50 p-3 text-blue-700">
@@ -42,12 +42,12 @@ export function TenantList({
 
             {isLoading ? (
                 <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
-                    Carregando tenants...
+                    Carregando condomínios...
                 </p>
             ) : error ? (
                 <div className="rounded-2xl bg-red-50 p-4">
                     <p className="text-sm text-red-700">
-                        Não foi possível carregar os tenants.
+                        Não foi possível carregar os condomínios.
                     </p>
                     <button
                         type="button"
@@ -59,7 +59,7 @@ export function TenantList({
                 </div>
             ) : tenants.length === 0 ? (
                 <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
-                    Nenhum tenant cadastrado.
+                    Nenhum condomínio cadastrado.
                 </p>
             ) : (
                 <ul className="space-y-3">
@@ -71,9 +71,17 @@ export function TenantList({
                                 key={tenant.id}
                                 className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3"
                             >
-                                <span className="rounded-xl bg-white p-2 text-blue-700">
-                                    <Building2 size={20} />
-                                </span>
+                                {tenant.logo ? (
+                                    <img
+                                        src={tenant.logo}
+                                        alt=""
+                                        className="h-10 w-10 rounded-xl bg-white object-contain p-1"
+                                    />
+                                ) : (
+                                    <span className="rounded-xl bg-white p-2 text-blue-700">
+                                        <Building2 size={20} />
+                                    </span>
+                                )}
                                 <span className="min-w-0 flex-1">
                                     <strong className="block truncate text-sm text-slate-950">
                                         {tenant.name}

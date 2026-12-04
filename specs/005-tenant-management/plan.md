@@ -1,8 +1,9 @@
-# Plano: gestão de tenants
+# Plano: gestão de condomínios
 
 ## Abordagem
 
-1. Adicionar tipos e serviços no domínio de tenants.
+1. Adicionar tipos e serviços no domínio técnico de tenants, com terminologia
+   de condomínios na interface.
 2. Integrar os serviços ao contrato real configurado por ambiente, preservando
    os endpoints mock para desenvolvimento.
 3. Criar componentes visuais separados para formulário e lista.
@@ -16,6 +17,8 @@
    `admin` + `all` para a área administrativa e preservando o formato do mock.
 9. Adicionar CNPJ normalizado e host único ao contrato de criação de tenants,
    sugerindo o host a partir do nome sem substituir a validação do backend.
+10. Permitir o envio opcional da logomarca como `data URL` no payload JSON,
+    validando o tipo de imagem e o limite de 5 MB no formulário.
 
 ## Validação
 

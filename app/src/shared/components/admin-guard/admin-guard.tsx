@@ -64,7 +64,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
                     <p className="mt-3 text-slate-600">
                         Esta área é exclusiva para administradores da
                         plataforma. Sua conta está autenticada, mas não possui
-                        permissão para gerenciar tenants.
+                        permissão para gerenciar condomínios.
                     </p>
                 </section>
                 <div className="mx-auto mt-8 flex w-full max-w-lg shrink-0 flex-col justify-start gap-3 sm:flex-row">

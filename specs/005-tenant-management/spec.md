@@ -1,16 +1,17 @@
-# Gestão de tenants
+# Gestão de condomínios
 
 ## Objetivo
 
-Permitir que administradores criem e consultem os tenants do Condomus em uma
+Permitir que administradores criem e consultem os condomínios do Condomus em uma
 tela autenticada, com uma operação simples para o primeiro fluxo
 administrativo.
 
 ## Escopo do MVP
 
-- Listar tenants disponíveis para o administrador.
-- Criar um tenant informando nome, CNPJ e host.
-- Exibir o status de cada tenant.
+- Listar condomínios disponíveis para o administrador.
+- Criar um condomínio informando nome, CNPJ, host e, opcionalmente, sua
+  logomarca.
+- Exibir o status e a logomarca de cada condomínio quando informada.
 - Restringir a tela a usuários com papel `admin` e permissão global `ALL`.
 - Usar os endpoints versionados do backend, com o mock HTTP apenas como
   fallback de desenvolvimento.
@@ -23,6 +24,7 @@ type TenantRecord = {
   name: string;
   cnpj: string;
   host: string;
+  logo?: string;
   status: "active" | "inactive";
 };
 ```
@@ -34,7 +36,9 @@ derivado do nome, mas o valor enviado deve ser confirmado pelo administrador.
 Uma colisão de CNPJ ou host deve ser rejeitada pelo backend.
 
 Administradores podem atualizar o status por `PUT /v1/tenants/status`,
-enviando `tenantId` no header e `{ "active": boolean }` no corpo.
+enviando `tenantId` no header e `{ "active": boolean }` no corpo. As relações
+e identificadores técnicos continuam usando `tenant` para compatibilidade com
+o backend.
 
 O perfil autenticado possui uma `role` para identificar o tipo de usuário e
 uma lista de `permissions` para as capacidades de interface. O frontend
@@ -61,8 +65,8 @@ Credenciais administrativas do mock:
 
 ## Critérios de aceite
 
-- [x] Administrador autenticado consegue abrir a tela de tenants.
-- [x] O administrador master é direcionado para tenants após o login e não vê
+- [x] Administrador autenticado consegue abrir a tela de condomínios.
+- [x] O administrador master é direcionado para condomínios após o login e não vê
   visitantes, encomendas, convites ou leitura de QR Code.
 - [x] A leitura da sessão durante a hidratação não redireciona um administrador
   autenticado para o login antes de verificar o `localStorage`.
@@ -73,9 +77,11 @@ Credenciais administrativas do mock:
   posicionamento vertical da tela de erro global.
 - [x] O estado de acesso negado ocupa a altura visível sem gerar rolagem
   vertical.
-- [x] A lista exibe nome e status dos tenants.
-- [x] O administrador consegue criar um tenant informando nome, CNPJ e host.
-- [x] O administrador consegue ativar ou inativar um tenant pela lista,
+- [x] A lista exibe nome, logomarca quando informada e status dos condomínios.
+- [x] O administrador consegue criar um condomínio informando nome, CNPJ e host.
+- [x] O administrador consegue anexar uma logomarca em PNG, JPEG ou WebP de até
+  5 MB na criação do condomínio.
+- [x] O administrador consegue ativar ou inativar um condomínio pela lista,
   visualizando carregamento e erro da operação.
 - [x] A tela exibe estados de carregamento, vazio, sucesso e erro.
 - [x] A tela é responsiva e usa cards principais com `w-full` somente quando
@@ -88,7 +94,7 @@ As operações usam a base configurada em `NEXT_PUBLIC_API_URL` e as relações
 do transporte compartilhado, renova a sessão quando necessário e repete uma
 única vez a requisição após uma resposta `401`.
 
-### Listar tenants
+### Listar condomínios
 
 `GET /v1/tenants`
 
@@ -114,17 +120,17 @@ O backend também pode retornar a lista diretamente, sem envelope:
 O service deve aceitar os dois formatos para manter compatibilidade entre a
 API real e os contratos mockados.
 
-Quando a API não informar o status da tenant, o frontend deve tratá-la como
-ativa para não exibir falsamente o ícone de inatividade.
+Quando a API não informar o status do condomínio, o frontend deve tratá-lo como
+ativo para não exibir falsamente o ícone de inatividade.
 
-### Acesso de tenant inativa
+### Acesso de condomínio inativo
 
-Se a autenticação retornar `tenantActive: false`, o frontend não deve carregar
-o perfil operacional nem salvar a sessão. Deve direcionar o usuário para
+Se o perfil obtido em `GET /v1/auth/profile` retornar `tenantActive: false`, o
+frontend não deve carregar o perfil operacional nem salvar a sessão. Deve direcionar o usuário para
 `/ineligible`, explicando que o condomínio está inativo e oferecendo retorno ao
 login e contato com a administração.
 
-### Criar tenant
+### Criar condomínio
 
 `POST /v1/tenants`
 
@@ -134,7 +140,8 @@ Request:
 {
   "name": "Residencial Milano 1",
   "cnpj": "12345678000190",
-  "host": "milano1.condommus.com.br"
+  "host": "milano1.condommus.com.br",
+  "logo": "data:image/jpeg;base64,..."
 }
 ```
 
@@ -144,7 +151,7 @@ O backend retorna `id`, `name`, `cnpj`, `host` e `active`.
 Respostas inválidas, `success: false`, `data: null` e erros HTTP são expostos à
 orquestração da página para renderizar o estado de erro sem ocultar a falha.
 
-### Atualizar status da tenant
+### Atualizar status do condomínio
 
 `PUT /v1/tenants/status`
 
@@ -182,3 +189,32 @@ O mock deve manter os registros em memória durante a execução.
 
 A tela administrativa fica disponível em `/admin/tenants`, separada das rotas
 operacionais do morador e da portaria.
+
+## Instalação como aplicativo
+
+O frontend publicado deve ser instalável como PWA em navegadores compatíveis,
+permitindo que o usuário acesse o Condomus pela tela inicial sem redigitar o
+domínio após a instalação.
+
+- O manifest deve definir nome, ícone, escopo `/`, `start_url` `/login/`,
+  `display: standalone` e as cores oficiais.
+- O service worker deve ser registrado somente em produção e não pode
+  armazenar respostas de autenticação, APIs ou dados pessoais.
+- A instalação depende de acesso HTTPS pelo domínio CloudFront ou domínio
+  customizado. A instalação inicial continua sendo iniciada pelo navegador
+  por “Instalar aplicativo” ou “Adicionar à Tela de Início”.
+- A rota pública `/install` deve ser compartilhável como link de instalação,
+  exibindo o botão nativo de instalação quando o navegador oferecer esse
+  recurso.
+- Em navegadores sem o prompt nativo, a rota deve exibir instruções para
+  adicionar o PWA à tela inicial, incluindo o fluxo do iPhone.
+
+Critérios de aceite:
+
+- [x] O build gera `manifest.webmanifest`, `sw.js` e os ícones PNG nos tamanhos
+  192x192 e 512x512.
+- [x] O manifest aponta para `/login/` e usa `display: standalone`.
+- [x] O service worker não intercepta chamadas para origens externas nem
+  persiste dados autenticados.
+- [x] A rota `/install` permite instalar o PWA pelo prompt nativo quando
+  disponível e mostra instruções alternativas nos demais navegadores.

@@ -8,6 +8,7 @@ type ApiTenantRecord = {
     name: string;
     cnpj?: string;
     host?: string;
+    logo?: string;
     active?: boolean;
     status?: TenantRecord["status"];
 };
@@ -22,6 +23,7 @@ const mapTenant = (tenant: ApiTenantRecord): TenantRecord => ({
     name: tenant.name,
     cnpj: tenant.cnpj,
     host: tenant.host,
+    logo: tenant.logo,
     status: tenant.active === false || tenant.status === "inactive"
         ? "inactive"
         : "active",

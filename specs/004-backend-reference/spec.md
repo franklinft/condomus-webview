@@ -99,9 +99,7 @@ type AuthTokenResponse = {
   tokenType: "Bearer";
   expiresIn: number;
   expiresAt: string;
-  personId: string;
-  accountId: string;
-  tenantId: string;
+  refreshToken: string;
 };
 ```
 
@@ -115,9 +113,7 @@ Exemplo:
     "tokenType": "Bearer",
     "expiresIn": 3600,
     "expiresAt": "2026-11-26T20:10:26.069Z",
-    "personId": "person-001",
-    "accountId": "account-001",
-    "tenantId": "tenant-residencial-milano-1"
+    "refreshToken": "refresh-token"
   }
 }
 ```
@@ -125,9 +121,21 @@ Exemplo:
 Regras observadas:
 
 1. Credenciais inválidas não criam sessão.
-2. O token possui validade.
-3. O contexto inicial contém `personId`, `accountId` e `tenantId`.
-4. O mock escolhe a primeira associação do usuário.
+2. O JWT contém os claims `sub`, `personId`, `accountId`, `tenantId`, `iat`,
+   `exp` e `tenantActive`.
+3. O response da autenticação retorna `expiresIn` em segundos; o frontend
+   calcula `expiresAt` localmente para controlar a renovação.
+4. O response retorna somente os tokens e os metadados de expiração. O backend
+   é responsável por decodificar o Bearer Token nas chamadas autenticadas.
+
+Os claims de identidade e contexto devem ser obtidos exclusivamente do JWT
+validado pelo backend. A validação inclui assinatura, emissor, audiência e
+validade (`iat`/`exp`). `sub` identifica a pessoa autenticada; `personId`,
+`accountId` e `tenantId` representam a associação selecionada; e
+`tenantActive` informa o estado do contexto no momento da emissão. Claims
+ausentes, inconsistentes ou inválidos devem impedir a autenticação da chamada.
+O cliente não pode substituir esses valores por identificadores enviados no
+corpo ou na query string.
 
 Requisitos do backend real:
 
@@ -139,7 +147,82 @@ Requisitos do backend real:
 - Se houver mais de uma associação ativa, retornar as opções disponíveis ou
   exigir uma etapa explícita de seleção de tenant.
 
-### 4.2 Autorização da sessão
+### 4.2 Perfil da sessão
+
+`GET /v1/auth/profile`
+
+Headers:
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+O backend deve validar e decodificar o Bearer Token, usar os claims verificados
+como contexto de identidade e autorização, consultar o estado atual do perfil
+no servidor e retornar os dados de apresentação e autorização necessários ao
+frontend. O endpoint não recebe `personId`, `accountId` ou `tenantId` do
+cliente.
+
+```ts
+type UserProfile = {
+  personId: string;
+  accountId: string | number;
+  tenantId: string;
+  email: string;
+  name: string;
+  role: string;
+  permissions: string[];
+  accountStatus: string;
+  active: boolean;
+  tenantActive: boolean;
+};
+```
+
+Campos obrigatórios para o frontend:
+
+| Campo | Origem/uso |
+|---|---|
+| `personId` | claim `personId` validado; identifica a pessoa autenticada |
+| `accountId` | claim `accountId` validado; contexto da conta |
+| `tenantId` | claim `tenantId` validado; filtra o contexto do condomínio |
+| `email` | cadastro da pessoa; identificação e apresentação |
+| `name` | cadastro da pessoa; saudação e cabeçalho |
+| `role` | permissões derivadas do perfil |
+| `permissions` | permissões efetivas para habilitar operações |
+| `accountStatus` | estado atual da conta; deve ser `"active"` para uso operacional |
+| `active` | indica que o perfil pode usar a sessão |
+| `tenantActive` | estado atual do tenant; `false` direciona para a rota de condomínio inativo |
+
+`accountId` pode ser serializado como string ou número na resposta; o frontend
+o normaliza para string. `role` e `permissions` devem ser retornados mesmo
+quando vazios (`""` e `[]`) para manter o contrato estável.
+
+Resposta de sucesso:
+
+```json
+{
+  "success": true,
+  "data": {
+    "personId": "person-001",
+    "accountId": "account-001",
+    "tenantId": "tenant-001",
+    "email": "morador@example.com",
+    "name": "Morador Exemplo",
+    "role": "resident",
+    "permissions": ["visitor-invitations:read"],
+    "accountStatus": "active",
+    "active": true,
+    "tenantActive": true
+  }
+}
+```
+
+O frontend chama esse endpoint imediatamente após receber os tokens e antes de
+persistir a sessão. Token ausente, inválido ou expirado retorna
+`401 AUTHENTICATION_REQUIRED`; conta inativa retorna `403 ACCOUNT_INACTIVE`; e
+tenant não associado retorna `403 TENANT_ACCESS_DENIED`.
+
+### 4.3 Autorização da sessão
 
 `POST /v1/auth/authorize`
 
@@ -194,11 +277,13 @@ Após login e autorização bem-sucedidos, o frontend armazena:
 ```ts
 type AuthSession = AuthorizationResponse & {
   expiresAt: string;
+  refreshToken: string;
 };
 ```
 
 O backend deve tratar essa sessão local como cache de UX, nunca como mecanismo
 de segurança. Toda chamada protegida deve validar o bearer token no servidor.
+O frontend não deve decodificar nem persistir os claims internos do JWT.
 
 ## 6. Moradores
 
