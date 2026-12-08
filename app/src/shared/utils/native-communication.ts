@@ -5,7 +5,7 @@ import {
 } from "src/domain/auth/services/session";
 import { refreshAuthSession } from "src/domain/auth/services/authentication";
 import { Environment } from "../config/environment";
-import { v4 as uuidv4 } from "uuid";
+import { Relations } from "./relations";
 
 class NativeCommunication {
     async request<T>(request: NativeRequest): Promise<T> {
@@ -59,8 +59,18 @@ class NativeCommunication {
             const url = new URL(`${Environment.apiUrl}${request.rel}`);
             const headers = new Headers(request.headers);
             let session = getAuthSession();
+            const authenticationRelations = [
+                Relations.AUTH_LOGIN,
+                Relations.AUTH_TOKEN,
+                Relations.AUTH_REFRESH,
+                Relations.AUTH_PROFILE,
+            ];
+            const isAuthenticationRequest = authenticationRelations.some(
+                (relation) => relation === request.rel,
+            );
 
             if (
+                !isAuthenticationRequest &&
                 session?.accessToken &&
                 session.expiresAt &&
                 new Date(session.expiresAt).getTime() <= Date.now()
@@ -72,16 +82,21 @@ class NativeCommunication {
                 session.expiresAt &&
                 new Date(session.expiresAt).getTime() > Date.now();
 
-            if (session && hasValidSession && !headers.has("Authorization")) {
+            if (
+                !isAuthenticationRequest &&
+                session &&
+                hasValidSession &&
+                !headers.has("Authorization")
+            ) {
                 headers.set("Authorization", `Bearer ${session.accessToken}`);
             }
 
             if (!headers.has("correlationId")) {
-                headers.set("correlationId", uuidv4());
+                headers.set("correlationId", crypto.randomUUID());
             }
 
             if (!headers.has("flowId")) {
-                headers.set("flowId", uuidv4());
+                headers.set("flowId", crypto.randomUUID());
             }
 
             if (!headers.has("channelId")) {
@@ -108,7 +123,11 @@ class NativeCommunication {
 
             let response = await fetch(url, requestOptions);
 
-            if (response.status === 401 && session?.refreshToken) {
+            if (
+                !isAuthenticationRequest &&
+                response.status === 401 &&
+                session?.refreshToken
+            ) {
                 session = await refreshAuthSession();
 
                 if (session) {

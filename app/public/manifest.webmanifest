@@ -3,7 +3,7 @@
   "short_name": "Condomus",
   "description": "Segurança e tranquilidade para o seu condomínio.",
   "id": "/",
-  "start_url": "/login/",
+  "start_url": "/login",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

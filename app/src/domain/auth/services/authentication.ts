@@ -5,13 +5,14 @@ import {
     normalizeRole,
     UserProfile,
 } from "../data/auth";
-import { Environment } from "src/shared/config/environment";
+import { nativeCommunication } from "src/shared/utils/native-communication";
+import { Relations } from "src/shared/utils/relations";
+import { Result } from "src/shared/utils/types/native-request";
 import {
     clearAuthSession,
     getAuthSession,
     saveAuthSession,
 } from "./session";
-import { v4 as uuidv4 } from "uuid";
 
 type BackendTokenResponse = {
     accessToken: string;
@@ -52,27 +53,19 @@ const getResponseData = <T>(
 export const authenticate = async (
     credentials: LoginCredentials,
 ): Promise<AuthTokenResponse> => {
-    const response = await fetch(`${Environment.apiUrl}/v1/auth/token`, {
+    const response = await nativeCommunication.request<
+        BackendTokenResponse | Result<BackendTokenResponse>
+    >({
         method: "POST",
+        rel: Relations.AUTH_TOKEN,
         headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
-            correlationId: uuidv4(),
-            flowId: uuidv4(),
         },
-        body: JSON.stringify(credentials),
+        body: credentials,
     });
 
-    if (!response.ok) {
-        throw new Error("Credenciais inválidas.");
-    }
-
-    const data = getResponseData(
-        (await response.json()) as
-            | BackendTokenResponse
-            | ApiEnvelope<BackendTokenResponse>,
-        "Credenciais inválidas.",
-    );
+    const data = getResponseData(response, "Credenciais inválidas.");
 
     return {
         accessToken: data.accessToken,
@@ -86,27 +79,19 @@ export const authenticate = async (
 export const refreshAccessToken = async (
     refreshToken: string,
 ): Promise<AuthTokenResponse> => {
-    const response = await fetch(`${Environment.apiUrl}/v1/auth/refresh`, {
+    const response = await nativeCommunication.request<
+        BackendTokenResponse | Result<BackendTokenResponse>
+    >({
         method: "POST",
+        rel: Relations.AUTH_REFRESH,
         headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
-            correlationId: uuidv4(),
-            flowId: uuidv4(),
         },
-        body: JSON.stringify({ refreshToken }),
+        body: { refreshToken },
     });
 
-    if (!response.ok) {
-        throw new Error("Sessão expirada.");
-    }
-
-    const data = getResponseData(
-        (await response.json()) as
-            | BackendTokenResponse
-            | ApiEnvelope<BackendTokenResponse>,
-        "Sessão expirada.",
-    );
+    const data = getResponseData(response, "Sessão expirada.");
 
     return {
         accessToken: data.accessToken,
@@ -157,24 +142,19 @@ export const refreshAuthSession = async () => {
 export const getUserProfile = async (
     token: AuthTokenResponse,
 ): Promise<UserProfile> => {
-    const response = await fetch(`${Environment.apiUrl}/v1/auth/profile`, {
+    const response = await nativeCommunication.request<
+        BackendUserProfile | Result<BackendUserProfile>
+    >({
         method: "GET",
+        rel: Relations.AUTH_PROFILE,
         headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token.accessToken}`,
-            correlationId: uuidv4(),
-            flowId: uuidv4(),
         },
     });
 
-    if (!response.ok) {
-        throw new Error("Não foi possível carregar os dados cadastrais.");
-    }
-
     const data = getResponseData(
-        (await response.json()) as
-            | BackendUserProfile
-            | ApiEnvelope<BackendUserProfile>,
+        response,
         "Não foi possível carregar os dados cadastrais.",
     );
 

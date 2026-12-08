@@ -18,26 +18,48 @@ const requestHeaders = {
     Accept: "application/json",
 };
 
+type ApiVisitorInvitation = Omit<
+    VisitorInvitation,
+    "visitorName" | "additionalInfo"
+> & {
+    name?: string;
+    visitorName?: string;
+    additionalInfo?: string | null;
+};
+
+const mapVisitorInvitation = (
+    invitation: ApiVisitorInvitation,
+): VisitorInvitation => ({
+    ...invitation,
+    visitorName: invitation.visitorName ?? invitation.name ?? "",
+    additionalInfo: invitation.additionalInfo ?? "",
+});
+
 export const createVisitorInvitation = async (
     data: CreateVisitorInvitationData,
 ): Promise<VisitorInvitation> => {
     const response = await nativeCommunication.request<
-        Result<VisitorInvitation>
+        Result<ApiVisitorInvitation>
     >({
         method: "POST",
         rel: Relations.CREATE_VISITOR_INVITATION,
         headers: requestHeaders,
-        body: data,
+        body: {
+            name: data.visitorName,
+            visitorType: data.visitorType,
+            additionalInfo: data.additionalInfo,
+            authorizationMode: data.authorizationMode,
+        },
     });
 
-    return response.data;
+    return mapVisitorInvitation(response.data);
 };
 
 export const revokeVisitorInvitation = async (
     data: RevokeVisitorInvitationData,
 ): Promise<VisitorInvitation> => {
     const response = await nativeCommunication.request<
-        Result<VisitorInvitation>
+        Result<ApiVisitorInvitation>
     >({
         method: "POST",
         rel: Relations.REVOKE_VISITOR_INVITATION,
@@ -45,7 +67,7 @@ export const revokeVisitorInvitation = async (
         body: data,
     });
 
-    return response.data;
+    return mapVisitorInvitation(response.data);
 };
 
 export const validateVisitorInvitation = async (
@@ -67,7 +89,7 @@ export const authorizeVisitorInvitation = async (
     data: AuthorizeVisitorInvitationData,
 ): Promise<VisitorInvitation> => {
     const response = await nativeCommunication.request<
-        Result<VisitorInvitation>
+        Result<ApiVisitorInvitation>
     >({
         method: "POST",
         rel: Relations.AUTHORIZE_VISITOR_INVITATION,
@@ -75,28 +97,28 @@ export const authorizeVisitorInvitation = async (
         body: data,
     });
 
-    return response.data;
+    return mapVisitorInvitation(response.data);
 };
 
 export const getPendingAuthorizations = async (): Promise<
     VisitorInvitation[]
 > => {
     const response = await nativeCommunication.request<
-        Result<VisitorInvitation[]>
+        Result<ApiVisitorInvitation[]>
     >({
         method: "GET",
         rel: Relations.GET_PENDING_AUTHORIZATIONS,
         headers: requestHeaders,
     });
 
-    return response.data;
+    return response.data.map(mapVisitorInvitation);
 };
 
 export const getPublicVisitorInvitation = async (
     token: string,
 ): Promise<PublicVisitorInvitation> => {
     const response = await nativeCommunication.request<
-        Result<PublicVisitorInvitation>
+        Result<PublicVisitorInvitation & { name?: string }>
     >({
         method: "GET",
         rel: Relations.GET_PUBLIC_VISITOR_INVITATION,
@@ -108,7 +130,11 @@ export const getPublicVisitorInvitation = async (
         throw new Error("Convite não encontrado.");
     }
 
-    return response.data;
+    return {
+        ...response.data,
+        visitorName:
+            response.data.visitorName ?? response.data.name ?? "",
+    };
 };
 
 export const syncOfflineValidations = async (

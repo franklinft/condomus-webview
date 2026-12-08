@@ -14,6 +14,7 @@ import {
     Clock3,
     LoaderCircle,
     ShieldCheck,
+    User,
     XCircle,
 } from "lucide-react";
 
@@ -29,7 +30,7 @@ export function CardVisitorsScheduled({
     error,
 }: CardVisitorsScheduledProps) {
     const getVisitorIcon = (type: VisitorType) => {
-        const IconComponent = visitorIcons[type];
+        const IconComponent = visitorIcons[type] ?? User;
         return <IconComponent size={24} color="#1E40AF" />;
     };
 
@@ -109,7 +110,12 @@ export function CardVisitorsScheduled({
                 )}
                 {visitorsSchedules.map((schedule) => {
                     const accessStatus = schedule.accessStatus ?? "pending";
-                    const StatusIcon = accessStatusIcon[accessStatus];
+                    const StatusIcon = accessStatusIcon[accessStatus] ?? Clock3;
+                    const statusLabel =
+                        accessStatusLabel[accessStatus] ?? "Pendente";
+                    const statusClass =
+                        accessStatusClass[accessStatus] ??
+                        "bg-gray-100 text-gray-700";
 
                     return (
                         <li className="flex items-start gap-3 py-4 first:pt-3 last:pb-2" key={schedule.id}>
@@ -138,10 +144,10 @@ export function CardVisitorsScheduled({
                                     </div>
                                 </div>
                                 <span
-                                    className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${accessStatusClass[accessStatus]}`}
+                                    className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass}`}
                                 >
                                     <StatusIcon size={14} />
-                                    {accessStatusLabel[accessStatus]}
+                                    {statusLabel}
                                 </span>
                             </div>
                         </li>

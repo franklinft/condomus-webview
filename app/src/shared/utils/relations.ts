@@ -15,6 +15,9 @@ export const Relations = {
     CREATE_TENANT: '/v1/tenants',
     UPDATE_TENANT_STATUS: (): "/v1/tenants/status" => "/v1/tenants/status",
     AUTH_LOGIN: '/v1/auth/login',
+    AUTH_TOKEN: '/v1/auth/token',
+    AUTH_REFRESH: '/v1/auth/refresh',
+    AUTH_PROFILE: '/v1/auth/profile',
     AUTH_AUTHORIZE: '/v1/auth/authorize',
 } as const;
 

@@ -1,4 +1,43 @@
 const visitorInvitations = [];
+const gatehouseAlerts = [
+  {
+    id: 'gatehouse-alert-demo-waiting',
+    invitationId: 'invitation-demo-waiting',
+    visitorName: 'Fernanda Alves',
+    visitorType: 'Convidado',
+    authorizationMode: 'arrival',
+    apartment: '101',
+    block: 'A',
+    arrivedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+    invitationStatus: 'awaiting_confirmation',
+    status: 'waiting'
+  },
+  {
+    id: 'gatehouse-alert-demo-preauthorized',
+    invitationId: 'invitation-demo-attended-1',
+    visitorName: 'Carlos Mendes',
+    visitorType: 'Prestador',
+    authorizationMode: 'preauthorized',
+    apartment: '302',
+    block: 'A',
+    arrivedAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
+    invitationStatus: 'validated',
+    status: 'waiting'
+  },
+  {
+    id: 'gatehouse-alert-demo-attended-2',
+    invitationId: 'invitation-demo-attended-2',
+    visitorName: 'Entrega Amazon',
+    visitorType: 'Delivery',
+    authorizationMode: 'arrival',
+    apartment: '204',
+    block: 'B',
+    arrivedAt: new Date(Date.now() - 42 * 60 * 1000).toISOString(),
+    invitationStatus: 'validated',
+    status: 'attended',
+    attendedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString()
+  }
+];
 const visitorInvitationsStorageKey = 'condomus-visitor-invitations';
 const packages = [];
 const tenants = [
@@ -94,6 +133,47 @@ const mockUsers = [
         accountStatus: 'active'
       }
     ]
+  },
+  {
+    email: 'sindico@condomus.com',
+    password: '123456',
+    personId: 'person-manager-001',
+    displayName: 'Síndico Condomus',
+    role: 'sindico',
+    permissions: [
+      'finance.read',
+      'finance.create',
+      'visitors.read',
+      'visitors.create',
+      'packages.read',
+      'packages.create'
+    ],
+    associations: [
+      {
+        accountId: 'account-manager-001',
+        tenantId: 'tenant-residencial-milano-1',
+        accountStatus: 'active'
+      }
+    ]
+  },
+  {
+    email: 'porteiro@condomus.com',
+    password: '123456',
+    personId: 'person-concierge-001',
+    displayName: 'Porteiro Condomus',
+    role: 'porteiro',
+    permissions: [
+      'visitors.read',
+      'packages.read',
+      'packages.create'
+    ],
+    associations: [
+      {
+        accountId: 'account-concierge-001',
+        tenantId: 'tenant-residencial-milano-1',
+        accountStatus: 'active'
+      }
+    ]
   }
 ];
 const authSessions = new Map();
@@ -147,6 +227,24 @@ const persistVisitorInvitations = () => {
       JSON.stringify(visitorInvitations)
     );
   }
+};
+
+const createGatehouseAlert = (invitation, arrivedAt) => {
+  const alert = {
+    id: `gatehouse-alert-${Date.now()}-${gatehouseAlerts.length}`,
+    invitationId: invitation.id,
+    visitorName: invitation.name,
+    visitorType: invitation.visitorType,
+    authorizationMode: invitation.authorizationMode,
+    apartment: invitation.apartment,
+    block: invitation.block,
+    arrivedAt,
+    invitationStatus: invitation.status,
+    status: 'waiting'
+  };
+
+  gatehouseAlerts.unshift(alert);
+  return alert;
 };
 
 const getPublicOrigin = (request) => {
@@ -316,6 +414,20 @@ const userProfileMocks = Object.fromEntries(
   )
 );
 
+const createUserMock = async (request) => {
+  const credentials = request.body || {};
+  const user = {
+    personId: `person-${Date.now()}`,
+    accountId: `account-${Date.now()}`,
+    tenantId: '',
+    email: credentials.email,
+    name: credentials.name,
+    accountStatus: 'pending'
+  };
+
+  return user;
+};
+
 const getAuthProfileMock = (request) => {
   const token = getBearerToken(request);
   const session = authSessions.get(token);
@@ -389,6 +501,7 @@ export const mocks = {
     };
   },
   '/v1/auth/profile': getAuthProfileMock,
+  '/v1/users': createUserMock,
   ...userProfileMocks,
 
   '/v1/auth/authorize': async (request) => {
@@ -714,6 +827,7 @@ export const mocks = {
       invitation.status = 'awaiting_confirmation';
       invitation.arrivalRequestedAt = validatedAt;
       persistVisitorInvitations();
+      const gatehouseAlert = createGatehouseAlert(invitation, validatedAt);
 
       const whatsappMessage = [
         '🏠 *Confirmação de entrada - Condomus*',
@@ -739,6 +853,7 @@ export const mocks = {
           invitation,
           synchronized: true,
           requiresResidentConfirmation: true,
+          gatehouseAlertId: gatehouseAlert.id,
           residentWhatsappUrl: `https://wa.me/${mockResidentWhatsapp}?text=${encodeURIComponent(whatsappMessage)}`
         }
       };
@@ -747,6 +862,7 @@ export const mocks = {
     invitation.status = 'validated';
     persistVisitorInvitations();
     persistVisitorInvitations();
+    const gatehouseAlert = createGatehouseAlert(invitation, validatedAt);
 
     const whatsappMessage = [
       '🏠 *Atualização Condomus*',
@@ -775,6 +891,7 @@ export const mocks = {
         message: 'Acesso autorizado pelo morador. Entrada validada.',
         invitation,
         synchronized: true,
+        gatehouseAlertId: gatehouseAlert.id,
         residentWhatsappUrl: `https://wa.me/${mockResidentWhatsapp}?text=${encodeURIComponent(formattedWhatsappMessage)}`
       }
     };
@@ -815,6 +932,32 @@ export const mocks = {
       data: visitorInvitations.filter(
         (invitation) => invitation.status === 'awaiting_confirmation'
       )
+    };
+  },
+
+  '/v1/gatehouse/alerts': async () => ({
+    success: true,
+    data: gatehouseAlerts
+  }),
+
+  '/v1/gatehouse/alerts/attend': async (request) => {
+    const alert = gatehouseAlerts.find(
+      (item) => item.id === request.body?.alertId
+    );
+
+    if (!alert) {
+      return {
+        success: false,
+        data: null
+      };
+    }
+
+    alert.status = 'attended';
+    alert.attendedAt = new Date().toISOString();
+
+    return {
+      success: true,
+      data: alert
     };
   },
 

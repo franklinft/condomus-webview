@@ -12,21 +12,19 @@ type BeforeInstallPromptEvent = Event & {
 export default function InstallPage() {
     const [installPrompt, setInstallPrompt] =
         useState<BeforeInstallPromptEvent | null>(null);
-    const [isInstalled] = useState(() => {
-        if (typeof window === "undefined") {
-            return false;
-        }
-
-        return (
-            window.matchMedia("(display-mode: standalone)").matches ||
-            Boolean(
-                (window.navigator as Navigator & { standalone?: boolean })
-                    .standalone,
-            )
-        );
-    });
+    const [isInstalled, setIsInstalled] = useState(false);
+    const [canShare, setCanShare] = useState(false);
 
     useEffect(() => {
+        setIsInstalled(
+            window.matchMedia("(display-mode: standalone)").matches ||
+                Boolean(
+                    (window.navigator as Navigator & { standalone?: boolean })
+                        .standalone,
+                ),
+        );
+        setCanShare("share" in navigator);
+
         const handleBeforeInstallPrompt = (event: Event) => {
             event.preventDefault();
             setInstallPrompt(event as BeforeInstallPromptEvent);
@@ -115,8 +113,7 @@ export default function InstallPage() {
                         </div>
                     )}
 
-                    {typeof navigator !== "undefined" &&
-                        "share" in navigator && (
+                    {canShare && (
                             <button
                                 type="button"
                                 onClick={handleShare}

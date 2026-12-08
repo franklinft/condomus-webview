@@ -14,6 +14,7 @@ import {
     isPlatformAdmin,
     saveAuthSession,
 } from "src/domain/auth/services/session";
+import { normalizeRole } from "src/domain/auth/data/auth";
 
 type LoginForm = {
     email: string;
@@ -65,7 +66,13 @@ export default function LoginPage() {
                 role: profile.role,
                 permissions: profile.permissions,
             });
-            router.push(isPlatformAdmin(profile) ? "/admin/tenants" : "/home");
+            router.push(
+                isPlatformAdmin(profile)
+                    ? "/admin/tenants"
+                    : normalizeRole(profile.role) === "porteiro"
+                        ? "/gatehouse"
+                        : "/home",
+            );
         } catch (error) {
             setErrorMessage(
                 error instanceof Error
