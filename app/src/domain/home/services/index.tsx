@@ -2,7 +2,6 @@ import { VisitorSchedule } from "../data/data-visitors-scheduled";
 import { nativeCommunication } from "../../../shared/utils/native-communication";
 import { Relations } from "../../../shared/utils/relations";
 import { Environment } from "../../../shared/config/environment";
-import { v4 as uuidv4 } from "uuid";
 
 export interface VisitorSchedulesResponse {
     data: VisitorSchedule[];
@@ -27,8 +26,8 @@ export const getVisitorsSchedules = async (): Promise<VisitorSchedule[]> => {
         headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
-            correlationId: uuidv4(),
-            flowId: uuidv4()
+            correlationId: crypto.randomUUID(),
+            flowId: crypto.randomUUID()
         },
     });
 

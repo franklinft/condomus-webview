@@ -15,7 +15,6 @@ import {
     getAuthSession,
     isPlatformAdmin,
 } from "src/domain/auth/services/session";
-import { v4 as uuidv4 } from "uuid";
 
 type BarcodeDetectorInstance = {
     detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
@@ -110,7 +109,7 @@ export default function QrReaderPage() {
             lastScannedTokenRef.current = token;
             void fetchValidateInvitation({
                 token,
-                validationId: uuidv4(),
+                validationId: crypto.randomUUID(),
                 validatedAt: new Date().toISOString(),
             });
         },

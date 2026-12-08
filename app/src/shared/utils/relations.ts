@@ -8,6 +8,8 @@ export const Relations = {
     GET_PUBLIC_VISITOR_INVITATION: '/v1/visitor-invitations/public',
     AUTHORIZE_VISITOR_INVITATION: '/v1/visitor-invitations/authorize',
     GET_PENDING_AUTHORIZATIONS: '/v1/visitor-invitations/pending-authorizations',
+    GET_GATEHOUSE_ALERTS: '/v1/gatehouse/alerts',
+    ATTEND_GATEHOUSE_ALERT: '/v1/gatehouse/alerts/attend',
     GET_PACKAGES: '/v1/packages',
     GET_RESIDENTS: '/v1/residents',
     CREATE_PACKAGE: '/v1/packages',

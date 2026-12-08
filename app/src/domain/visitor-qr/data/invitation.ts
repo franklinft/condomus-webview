@@ -49,6 +49,26 @@ export type ValidateVisitorInvitationResponse = {
     requiresResidentConfirmation?: boolean;
 };
 
+export type GatehouseAlertStatus = "waiting" | "attended";
+
+export type GatehouseAlert = {
+    id: string;
+    invitationId: string;
+    visitorName: string;
+    visitorType: string;
+    authorizationMode: InvitationAuthorizationMode;
+    apartment?: string;
+    block?: string;
+    arrivedAt: string;
+    invitationStatus: InvitationStatus;
+    status: GatehouseAlertStatus;
+    attendedAt?: string;
+};
+
+export type AttendGatehouseAlertData = {
+    alertId: string;
+};
+
 export type AuthorizeVisitorInvitationData = {
     invitationId: string;
     authorized: boolean;

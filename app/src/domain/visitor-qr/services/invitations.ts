@@ -8,6 +8,8 @@ import {
     ValidateVisitorInvitationResponse,
     PublicVisitorInvitation,
     VisitorInvitation,
+    AttendGatehouseAlertData,
+    GatehouseAlert,
 } from "../data/invitation";
 import { nativeCommunication } from "../../../shared/utils/native-communication";
 import { Relations } from "../../../shared/utils/relations";
@@ -20,10 +22,9 @@ const requestHeaders = {
 
 type ApiVisitorInvitation = Omit<
     VisitorInvitation,
-    "visitorName" | "additionalInfo"
+    "name" | "additionalInfo"
 > & {
     name?: string;
-    visitorName?: string;
     additionalInfo?: string | null;
 };
 
@@ -31,7 +32,7 @@ const mapVisitorInvitation = (
     invitation: ApiVisitorInvitation,
 ): VisitorInvitation => ({
     ...invitation,
-    visitorName: invitation.visitorName ?? invitation.name ?? "",
+    name: invitation.name ?? "",
     additionalInfo: invitation.additionalInfo ?? "",
 });
 
@@ -45,7 +46,7 @@ export const createVisitorInvitation = async (
         rel: Relations.CREATE_VISITOR_INVITATION,
         headers: requestHeaders,
         body: {
-            name: data.visitorName,
+            name: data.name,
             visitorType: data.visitorType,
             additionalInfo: data.additionalInfo,
             authorizationMode: data.authorizationMode,
@@ -118,7 +119,7 @@ export const getPublicVisitorInvitation = async (
     token: string,
 ): Promise<PublicVisitorInvitation> => {
     const response = await nativeCommunication.request<
-        Result<PublicVisitorInvitation & { name?: string }>
+        Result<PublicVisitorInvitation>
     >({
         method: "GET",
         rel: Relations.GET_PUBLIC_VISITOR_INVITATION,
@@ -130,11 +131,7 @@ export const getPublicVisitorInvitation = async (
         throw new Error("Convite não encontrado.");
     }
 
-    return {
-        ...response.data,
-        visitorName:
-            response.data.visitorName ?? response.data.name ?? "",
-    };
+    return response.data;
 };
 
 export const syncOfflineValidations = async (
@@ -145,6 +142,31 @@ export const syncOfflineValidations = async (
     >({
         method: "POST",
         rel: Relations.SYNC_OFFLINE_VALIDATIONS,
+        headers: requestHeaders,
+        body: data,
+    });
+
+    return response.data;
+};
+
+export const getGatehouseAlerts = async (): Promise<GatehouseAlert[]> => {
+    const response = await nativeCommunication.request<
+        Result<GatehouseAlert[]>
+    >({
+        method: "GET",
+        rel: Relations.GET_GATEHOUSE_ALERTS,
+        headers: requestHeaders,
+    });
+
+    return response.data;
+};
+
+export const attendGatehouseAlert = async (
+    data: AttendGatehouseAlertData,
+): Promise<GatehouseAlert> => {
+    const response = await nativeCommunication.request<Result<GatehouseAlert>>({
+        method: "POST",
+        rel: Relations.ATTEND_GATEHOUSE_ALERT,
         headers: requestHeaders,
         body: data,
     });
