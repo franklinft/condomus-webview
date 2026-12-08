@@ -25,6 +25,8 @@ aws sts get-caller-identity \
   >/dev/null
 
 echo "Gerando build estático..."
+NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-https://api.condommus.com.br}" \
+NEXT_PUBLIC_USE_MOCKS=false \
 npm run build:frontend
 
 echo "Publicando out/ em s3://$BUCKET_NAME..."
