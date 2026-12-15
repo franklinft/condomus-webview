@@ -46,7 +46,7 @@ class NativeCommunication {
                 return await response.json() as T;
             }
 
-            const mockAPI = mocks[request.rel];
+            const mockAPI = mocks[request.rel as keyof typeof mocks];
 
             if (!mockAPI) {
                 throw new Error(`Mock não encontrado para ${request.rel}`);
@@ -140,7 +140,37 @@ class NativeCommunication {
             }
 
             if (!response.ok) {
-                throw new Error(`Backend request failed: ${response.status}`);
+                const errorBody = await response.text();
+                let errorMessage = `Backend request failed: ${response.status}`;
+
+                if (errorBody) {
+                    try {
+                        const parsedBody = JSON.parse(errorBody) as {
+                            message?: unknown;
+                            error?: {
+                                message?: unknown;
+                                code?: unknown;
+                                status?: unknown;
+                            };
+                        };
+
+                        if (typeof parsedBody.message === "string") {
+                            errorMessage = parsedBody.message;
+                        } else if (
+                            typeof parsedBody.error?.message === "string"
+                        ) {
+                            errorMessage = parsedBody.error.message;
+                        }
+                    } catch {
+                        // Keep the status-based message when the backend does not return JSON.
+                    }
+                }
+
+                const requestError = new Error(errorMessage) as Error & {
+                    status?: number;
+                };
+                requestError.status = response.status;
+                throw requestError;
             }
 
             return await response.json() as T;
@@ -154,7 +184,7 @@ class NativeCommunication {
             window.ReactNativeWebView
         ) {
             window.ReactNativeWebView.postMessage(message);
-            const mockAPI = mocks[request.rel];
+            const mockAPI = mocks[request.rel as keyof typeof mocks];
 
             return await mockAPI(request) as T;
 
